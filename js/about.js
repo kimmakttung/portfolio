@@ -41,7 +41,7 @@ let mindmapLanguageRequest=0;
 const mindmapTranslationStatus=document.getElementById('mind-translation-status');
 async function loadMindmapLanguage(language){
  if(!mindmapLocaleCache.has(language)){
-  const loading=fetch('data/mindmap/'+encodeURIComponent(language)+'.json?v=1').then(response=>{
+  const loading=fetch('data/mindmap/'+encodeURIComponent(language==='ne'?'en':language)+'.json?v=1').then(response=>{
    if(!response.ok)throw Error('HTTP '+response.status);return response.json();
   }).then(values=>{if(!Array.isArray(values)||values.length!==mindmapKeys.length||!values.every(value=>typeof value==='string'&&value.length))throw Error('Incomplete translation');return values;}).catch(error=>{mindmapLocaleCache.delete(language);throw error;});
   mindmapLocaleCache.set(language,loading);

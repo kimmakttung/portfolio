@@ -1,5 +1,5 @@
 import {installLaboAudio} from './conect-audio.js?v=event-client-1';
-import {clientCopy, clientScenes} from './client-copy.js?v=event-client-1';
+import {clientCopy, clientScenes} from './client-copy.js?v=nepali-1';
 
 const byId = id => document.getElementById(id);
 const stage = byId('room');

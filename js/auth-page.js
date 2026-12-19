@@ -35,6 +35,7 @@ resetSent:'请检查密码重置邮件。',notready:'登录服务配置中。',e
 };
 let lang='ko';
 try{lang=localStorage.getItem('dohyun-language')||'ko';}catch{}
+if(lang==='ne')lang='en';
 if(!dictionaries[lang])lang='ko';
 document.documentElement.lang=lang;
 function t(key){return dictionaries[lang][key]||dictionaries.ko[key];}

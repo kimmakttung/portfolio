@@ -119,6 +119,36 @@ export const clientCopy = {
     inspect: 'Khám phá',
     tag: 'Phòng thí nghiệm kết nối'
   },
+  ne: {
+    home: 'जोडाइको प्रयोगशाला',
+    guideTitle: 'अनुसन्धान कक्षमा स्वागत छ।',
+    guideText: 'मानिस, संस्कृति र योजनालाई जोड्ने अभिलेख हेर्न एउटा ठाउँ छान्नुहोस्। कोठाको कुनै वस्तु छान्दा परिचय खुल्छ।',
+    guideSpeaker: 'CONECT LABO',
+    guideAction: 'ग्यालरी हेर्नुहोस्',
+    back: 'कोठामा फर्कनुहोस्',
+    fold: 'गाइड बन्द गर्नुहोस्',
+    reopen: 'कोठाको गाइड',
+    skip: 'पूरा संवाद देखाउनुहोस्',
+    close: 'संवाद बन्द गर्नुहोस्',
+    map: 'पूरा कोठाको नक्सा। दृश्य सार्न ठाउँ छान्नुहोस्।',
+    image: 'न्यानो धातुजस्तो प्रकाशमा गाढा पुस्तक दराज, गोलो कार्य टेबल, झुन्डिएका फोटो र गोला, र दायाँपट्टि प्रदर्शन स्ट्यान्ड भएको अनुसन्धान कक्ष',
+    overview: 'पूरा कोठा',
+    archive: 'अध्ययन कक्ष',
+    hub: 'बीच भाग',
+    exhibit: 'ग्यालरी',
+    cameraHint: 'वरिपरि हेर्न तान्नुहोस्',
+    menu: 'कोठाको मेनु',
+    login: 'लगइन',
+    account: 'मेरो खाता',
+    language: 'भाषा छान्नुहोस्',
+    transition: 'ठाउँभित्र प्रवेश गर्दै',
+    sceneLabel: 'हेर्ने ठाउँहरू',
+    soundOn: 'आवाज खोल्नुहोस्',
+    soundOff: 'आवाज बन्द गर्नुहोस्',
+    navTitle: 'कोठाका ठाउँहरू',
+    inspect: 'हेर्नुहोस्',
+    tag: 'जोडाइको प्रयोगशाला'
+  },
   'zh-CN': {
     home: '连接实验室',
     guideTitle: '欢迎来到研究室。',
@@ -159,7 +189,8 @@ export const clientScenes = {
       ja: {title: '企画者について', description: '人と文化の出会いを記録した書棚です。日本での文化交流や企画の経験、今の学び、これからの目標をご覧ください。', quote: '企画は人を理解することから始まります。', action: '自己紹介を開く', speaker: '企画者の記録'},
       en: {title: 'Meet the Planner', description: 'A bookshelf of encounters between people and cultures. Explore cultural exchange and planning experiences in Japan, current learning and future goals.', quote: 'Planning begins with understanding people.', action: 'Open the introduction', speaker: 'Planner’s notes'},
       vi: {title: 'Câu chuyện của người lập kế hoạch', description: 'Giá sách ghi lại những cuộc gặp gỡ giữa con người và văn hóa. Khám phá trải nghiệm giao lưu, lập kế hoạch tại Nhật Bản, việc học hiện tại và mục tiêu tương lai.', quote: 'Lập kế hoạch bắt đầu từ việc thấu hiểu con người.', action: 'Mở phần giới thiệu', speaker: 'Ghi chép cá nhân'},
-      'zh-CN': {title: '策划者的故事', description: '这里的书架记录着人与文化的相遇。看看在日本参与文化交流与策划的经历、当下的学习，以及未来的目标。', quote: '策划始于理解人。', action: '打开自我介绍', speaker: '策划者笔记'}
+      'zh-CN': {title: '策划者的故事', description: '这里的书架记录着人与文化的相遇。看看在日本参与文化交流与策划的经历、当下的学习，以及未来的目标。', quote: '策划始于理解人。', action: '打开自我介绍', speaker: '策划者笔记'},
+      ne: {title: 'योजनाकारको कथा', description: 'मानिस र संस्कृतिबीचका भेटहरू राखिएको पुस्तक दराज। जापानमा सांस्कृतिक आदानप्रदान र योजनाका अनुभव, हालको सिकाइ र भविष्यका लक्ष्य हेर्नुहोस्।', quote: 'योजना मानिसलाई बुझ्नबाट सुरु हुन्छ।', action: 'परिचय खोल्नुहोस्', speaker: 'योजनाकारको टिपोट'}
     }
   },
   curator: {
@@ -169,7 +200,8 @@ export const clientScenes = {
       ja: {title: 'キュレーターのおすすめ', description: '交流イベントや文化の授業から生まれた三つの経験を選びました。企画の過程、実際に記録された反応、その後の活動をご覧ください。', quote: '一つの具体的な経験が、多くのことを語ります。', action: 'おすすめの記録を見る', speaker: 'キュレーターのノート'},
       en: {title: 'Curator’s Picks', description: 'Three experiences selected from cultural exchange events and classes. Explore the planning process, documented responses and activities that followed.', quote: 'One concrete experience can tell us a great deal.', action: 'View the selected records', speaker: 'Curator’s notes'},
       vi: {title: 'Lựa chọn của người tuyển chọn', description: 'Ba trải nghiệm được chọn từ các sự kiện giao lưu và lớp học văn hóa. Tìm hiểu quá trình lập kế hoạch, phản hồi được ghi lại và các hoạt động tiếp nối.', quote: 'Một trải nghiệm cụ thể có thể nói lên rất nhiều điều.', action: 'Xem các ghi chép được chọn', speaker: 'Ghi chú tuyển chọn'},
-      'zh-CN': {title: '策展精选', description: '从文化交流活动和文化课堂中选出三段经历。一起了解策划过程、实际记录的反馈，以及后续开展的活动。', quote: '一段具体的经历，能说明很多事情。', action: '查看精选记录', speaker: '策展笔记'}
+      'zh-CN': {title: '策展精选', description: '从文化交流活动和文化课堂中选出三段经历。一起了解策划过程、实际记录的反馈，以及后续开展的活动。', quote: '一段具体的经历，能说明很多事情。', action: '查看精选记录', speaker: '策展笔记'},
+      ne: {title: 'क्युरेटरका छनोट', description: 'सांस्कृतिक आदानप्रदानका कार्यक्रम र कक्षाबाट छानिएका तीन अनुभव। योजनाको प्रक्रिया, अभिलेखित प्रतिक्रिया र पछि भएका गतिविधि हेर्नुहोस्।', quote: 'एउटा ठोस अनुभवले धेरै कुरा भन्छ।', action: 'छानिएका अभिलेख हेर्नुहोस्', speaker: 'क्युरेटरको टिपोट'}
     }
   },
   gallery: {
@@ -179,7 +211,8 @@ export const clientScenes = {
       ja: {title: '公開ギャラリー', description: '企画や経験を一つの作品として紹介する展示空間です。額を選ぶと、それぞれのプロジェクトの過程や物語を詳しくご覧いただけます。', quote: '共有することで、アイデアは作品になります。', action: '展示室に入る', speaker: '展示の案内'},
       en: {title: 'Public Gallery', description: 'A space to encounter projects and experiences one work at a time. Select a frame to explore the process and story behind each project.', quote: 'Thoughts become works when we share them.', action: 'Enter the gallery', speaker: 'Exhibition guide'},
       vi: {title: 'Phòng trưng bày công khai', description: 'Không gian khám phá từng dự án và trải nghiệm như một tác phẩm. Chọn một khung tranh để xem quá trình thực hiện và câu chuyện đằng sau dự án.', quote: 'Ý tưởng trở thành tác phẩm khi được sẻ chia.', action: 'Vào phòng trưng bày', speaker: 'Hướng dẫn triển lãm'},
-      'zh-CN': {title: '公开展厅', description: '在这里逐一欣赏由策划与经历构成的作品。选择画框，即可深入了解各个项目的过程与故事。', quote: '分享的想法，会成为一件作品。', action: '进入展厅', speaker: '展览指南'}
+      'zh-CN': {title: '公开展厅', description: '在这里逐一欣赏由策划与经历构成的作品。选择画框，即可深入了解各个项目的过程与故事。', quote: '分享的想法，会成为一件作品。', action: '进入展厅', speaker: '展览指南'},
+      ne: {title: 'सार्वजनिक ग्यालरी', description: 'परियोजना र अनुभवलाई एक-एक कृतिका रूपमा भेट्ने ठाउँ। प्रत्येक परियोजनाको प्रक्रिया र कथा हेर्न फ्रेम छान्नुहोस्।', quote: 'बाँड्दा विचार कृति बन्छ।', action: 'ग्यालरीमा प्रवेश गर्नुहोस्', speaker: 'प्रदर्शनी गाइड'}
     }
   },
   workroom: {
@@ -189,7 +222,8 @@ export const clientScenes = {
       ja: {title: '非公開の作業室', description: '公開前の企画案や編集中の作品を整理する場所です。現在は管理者専用で、ログイン後に権限を確認して入室します。', quote: 'すべてのアイデアには、準備する時間が必要です。', action: '作業室にログイン', speaker: '作業室の案内'},
       en: {title: 'Private Workroom', description: 'A place for unpublished plans and works being edited. Access is currently restricted to administrators; permissions are checked after login.', quote: 'Every idea needs time to prepare.', action: 'Log in to the workroom', speaker: 'Workroom guide'},
       vi: {title: 'Phòng làm việc riêng', description: 'Nơi sắp xếp các bản kế hoạch chưa công bố và tác phẩm đang chỉnh sửa. Hiện chỉ quản trị viên được vào; quyền truy cập sẽ được kiểm tra sau khi đăng nhập.', quote: 'Mọi ý tưởng đều cần thời gian chuẩn bị.', action: 'Đăng nhập phòng làm việc', speaker: 'Hướng dẫn phòng làm việc'},
-      'zh-CN': {title: '私人工作室', description: '这里整理尚未公开的策划案与正在编辑的作品。目前仅限管理员使用，登录后将确认权限再进入。', quote: '每个想法都需要准备的时间。', action: '登录工作室', speaker: '工作室指南'}
+      'zh-CN': {title: '私人工作室', description: '这里整理尚未公开的策划案与正在编辑的作品。目前仅限管理员使用，登录后将确认权限再进入。', quote: '每个想法都需要准备的时间。', action: '登录工作室', speaker: '工作室指南'},
+      ne: {title: 'निजी कार्यकक्ष', description: 'प्रकाशित नभएका योजना र सम्पादन हुँदै गरेका कृतिहरूको ठाउँ। हाल प्रशासकलाई मात्र पहुँच छ; लगइनपछि अनुमति जाँचिन्छ।', quote: 'हरेक विचारलाई तयारीको समय चाहिन्छ।', action: 'कार्यकक्षमा लगइन गर्नुहोस्', speaker: 'कार्यकक्ष गाइड'}
     }
   },
   brand: {
@@ -199,7 +233,8 @@ export const clientScenes = {
       ja: {title: 'ブランド実験室', description: '市場・顧客・解決したい課題を組み合わせ、ブランド企画の出発点を探ります。選択項目から作るアイデア実験であり、市場での検証結果ではありません。', quote: '異なるものをつなぐと、新しい可能性が生まれます。', action: 'ブランド実験を始める', speaker: '実験ノート'},
       en: {title: 'Brand Lab', description: 'Combine markets, audiences and problems to explore the starting point for a brand concept. This is an idea experiment built from selections, not a market-validated result.', quote: 'New possibilities emerge when different ideas meet.', action: 'Start a brand experiment', speaker: 'Experiment notes'},
       vi: {title: 'Phòng thử nghiệm thương hiệu', description: 'Kết hợp thị trường, khách hàng và vấn đề để tìm điểm khởi đầu cho ý tưởng thương hiệu. Đây là thử nghiệm ý tưởng từ các lựa chọn, chưa phải kết quả kiểm chứng thị trường.', quote: 'Kết nối những điều khác biệt mở ra khả năng mới.', action: 'Bắt đầu thử nghiệm thương hiệu', speaker: 'Ghi chép thử nghiệm'},
-      'zh-CN': {title: '品牌实验室', description: '组合市场、客户与希望解决的问题，探索品牌策划的起点。这是通过选项生成的创意实验，并非经过市场验证的结果。', quote: '连接不同的事物，新的可能性就会出现。', action: '开始品牌实验', speaker: '实验笔记'}
+      'zh-CN': {title: '品牌实验室', description: '组合市场、客户与希望解决的问题，探索品牌策划的起点。这是通过选项生成的创意实验，并非经过市场验证的结果。', quote: '连接不同的事物，新的可能性就会出现。', action: '开始品牌实验', speaker: '实验笔记'},
+      ne: {title: 'ब्रान्ड प्रयोगशाला', description: 'बजार, लक्षित समूह र समस्यालाई मिलाएर ब्रान्ड अवधारणाको सुरुवात खोज्नुहोस्। यो बजारमा प्रमाणित नतिजा होइन, छनोटबाट बनेको विचार प्रयोग हो।', quote: 'फरक विचार भेट्दा नयाँ सम्भावना जन्मिन्छ।', action: 'ब्रान्ड प्रयोग सुरु गर्नुहोस्', speaker: 'प्रयोगको टिपोट'}
     }
   },
   contact: {
@@ -209,7 +244,8 @@ export const clientScenes = {
       ja: {title: '新しいつながり', description: '研究室に届いた手紙を開くように、ご質問や新しい協働のご提案をお寄せください。連絡先ページからメールでお問い合わせいただけます。', quote: '次の企画は、あなたの一言から始まるかもしれません。', action: '連絡先を開く', speaker: 'レターボックス'},
       en: {title: 'A New Connection', description: 'Like opening a letter left in the room, share a question or an idea for collaboration. The contact page provides an email address for your message.', quote: 'The next project might begin with a message from you.', action: 'Open contact details', speaker: 'Letterbox'},
       vi: {title: 'Kết nối mới', description: 'Như mở một lá thư gửi đến phòng nghiên cứu, hãy chia sẻ câu hỏi hoặc ý tưởng hợp tác. Bạn có thể gửi email qua trang liên hệ.', quote: 'Dự án tiếp theo có thể bắt đầu từ một lời nhắn của bạn.', action: 'Mở thông tin liên hệ', speaker: 'Hộp thư'},
-      'zh-CN': {title: '新的连接', description: '像展开一封留在研究室的信一样，欢迎分享疑问或合作想法。您可以通过联系页面提供的电子邮箱发送咨询。', quote: '下一个策划，也许就从您的一句话开始。', action: '打开联系方式', speaker: '信箱'}
+      'zh-CN': {title: '新的连接', description: '像展开一封留在研究室的信一样，欢迎分享疑问或合作想法。您可以通过联系页面提供的电子邮箱发送咨询。', quote: '下一个策划，也许就从您的一句话开始。', action: '打开联系方式', speaker: '信箱'},
+      ne: {title: 'नयाँ जोडाइ', description: 'कोठामा छोडिएको चिठी खोलेझैँ, प्रश्न वा सहकार्यको विचार बाँड्नुहोस्। सम्पर्क पृष्ठमा सन्देश पठाउने इमेल ठेगाना छ।', quote: 'अर्को परियोजना तपाईंको सन्देशबाट सुरु हुन सक्छ।', action: 'सम्पर्क विवरण खोल्नुहोस्', speaker: 'चिठी बाकस'}
     }
   }
 };

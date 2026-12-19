@@ -725,9 +725,11 @@ Object.assign(translations, {
   "브랜드 실험실":["브랜드 실험실","ブランド実験室","Brand Lab","Phòng thí nghiệm","品牌实验室"],
   "작업실":["작업실","作業室","Workroom","Phòng làm việc","工作室"]
 });
-const languageCodes = ['ko', 'ja', 'en', 'vi', 'zh-CN'];
+if (typeof neTranslations !== 'undefined') for (const key in neTranslations) if (translations[key]) translations[key][5] = neTranslations[key];
+const languageCodes = ['ko', 'ja', 'en', 'vi', 'zh-CN', 'ne'];
 let currentLanguage = 'ko';
-function t(source) { return translations[source]?.[languageCodes.indexOf(currentLanguage)] ?? source; }
+// Nepali falls back to English where a Nepali string is missing.
+function t(source) { const row = translations[source]; return row?.[languageCodes.indexOf(currentLanguage)] ?? (currentLanguage === 'ne' ? row?.[2] : undefined) ?? source; }
 const textNodes = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
