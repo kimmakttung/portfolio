@@ -398,5 +398,8 @@ const aboutTranslations = {
     "Translation could not be loaded; showing the original. Select the language again to retry.",
     "Không tải được bản dịch nên hiển thị bản gốc. Chọn lại ngôn ngữ để thử lại.",
     "译文加载失败，暂时显示原文。重新选择语言可重试。"
-  ]
+  ],
+  "AI · IT 서비스 기획": ["AI · IT 서비스 기획", "AI・ITサービス企画", "AI & IT service planning", "Hoạch định dịch vụ AI · IT", "AI · IT 服务策划"],
+  "AI와 IT 분야에 관심을 두고, 사람들이 실제로 쓰는 웹과 앱 서비스를 기획하는 일을 준비하고 있습니다. 요리미치와 클라리오 웹사이트 프로젝트에서 첫 경험을 쌓았습니다.": ["AI와 IT 분야에 관심을 두고, 사람들이 실제로 쓰는 웹과 앱 서비스를 기획하는 일을 준비하고 있습니다. 요리미치와 클라리오 웹사이트 프로젝트에서 첫 경험을 쌓았습니다.", "AIとIT分野に関心を持ち、人々が実際に使うWebやアプリのサービスを企画する仕事を目指しています。YoriMichiとCLARIOのWebサイトプロジェクトで最初の経験を積みました。", "I'm interested in AI and IT, and preparing to plan web and app services people actually use. I gained my first experience through the YoriMichi and CLARIO website projects.", "Tôi quan tâm đến AI và IT, đang chuẩn bị cho công việc hoạch định dịch vụ web và ứng dụng mà mọi người thực sự sử dụng. Tôi đã có kinh nghiệm đầu tiên qua dự án website YoriMichi và CLARIO.", "我关注AI与IT领域，正在为策划人们真正使用的网页和应用服务做准备。通过YoriMichi和CLARIO网站项目积累了最初的经验。"],
+  "웹·앱 기획 · 마케팅": ["웹·앱 기획 · 마케팅", "Web・アプリ企画・マーケティング", "Web & app planning · Marketing", "Hoạch định web/ứng dụng · Marketing", "网页·应用策划 · 市场营销"]
 };
