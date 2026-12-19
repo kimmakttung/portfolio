@@ -1,5 +1,61 @@
 'use strict';
 const aboutTranslations = {
+  "수상 경력": [
+    "수상 경력",
+    "受賞歴",
+    "Awards",
+    "Giải thưởng",
+    "获奖经历"
+  ],
+  "해커톤에 참가해 직접 웹사이트를 만들고 수상한 경험입니다. 각 프로젝트의 사이트와 대회 정보를 링크로 확인할 수 있습니다.": [
+    "해커톤에 참가해 직접 웹사이트를 만들고 수상한 경험입니다. 각 프로젝트의 사이트와 대회 정보를 링크로 확인할 수 있습니다.",
+    "ハッカソンに参加し、自らウェブサイトを制作して受賞した経験です。各プロジェクトのサイトと大会情報はリンクから確認できます。",
+    "Hackathons where I built a website and won an award. Links to each project site and the competition are below.",
+    "Những cuộc thi hackathon tôi tự xây dựng website và đạt giải. Bạn có thể xem trang web của từng dự án và thông tin cuộc thi qua liên kết.",
+    "我参加黑客马拉松、亲手制作网站并获奖的经历。可通过链接查看各项目网站与比赛信息。"
+  ],
+  "해커톤에서 웹사이트를 기획하고 직접 만들어 수상한 프로젝트입니다.": [
+    "해커톤에서 웹사이트를 기획하고 직접 만들어 수상한 프로젝트입니다.",
+    "ハッカソンでウェブサイトを企画・制作し、受賞したプロジェクトです。",
+    "A project where I planned and built a website at a hackathon and won an award.",
+    "Dự án tôi lên ý tưởng và xây dựng website tại hackathon và đạt giải.",
+    "在黑客马拉松中策划并制作网站而获奖的项目。"
+  ],
+  "연도 입력 예정": [
+    "연도 입력 예정",
+    "年度入力予定",
+    "Year to be added",
+    "Năm sẽ cập nhật",
+    "年份待补充"
+  ],
+  "대회명 · 수상 내역 입력 예정": [
+    "대회명 · 수상 내역 입력 예정",
+    "大会名・受賞内容入力予定",
+    "Competition and award to be added",
+    "Tên cuộc thi và giải thưởng sẽ cập nhật",
+    "比赛名称与奖项待补充"
+  ],
+  "한 줄 소개 입력 예정": [
+    "한 줄 소개 입력 예정",
+    "一行紹介入力予定",
+    "One-line summary to be added",
+    "Giới thiệu ngắn sẽ cập nhật",
+    "一句话简介待补充"
+  ],
+  "웹사이트 링크 준비 중": [
+    "웹사이트 링크 준비 중",
+    "ウェブサイトリンク準備中",
+    "Website link coming soon",
+    "Liên kết website đang chuẩn bị",
+    "网站链接准备中"
+  ],
+  "대회·기사 링크 준비 중": [
+    "대회·기사 링크 준비 중",
+    "大会・記事リンク準備中",
+    "Competition/article link coming soon",
+    "Liên kết cuộc thi/bài viết đang chuẩn bị",
+    "比赛/报道链接准备中"
+  ],
   "김도현 프로필 사진": [
     "김도현 프로필 사진",
     "キム・ドヒョンのプロフィール写真",
@@ -98,12 +154,12 @@ const aboutTranslations = {
     "Hiện tại và mục tiêu của tôi",
     "现在的我与目标"
   ],
-  "일본 취업을 준비하는 대학 4학년입니다. 기획과 마케팅을 시작으로, 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.": [
-    "일본 취업을 준비하는 대학 4학년입니다. 기획과 마케팅을 시작으로, 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.",
-    "日本就職を準備している大学4年生です。企画とマーケティングを出発点に、将来は自分のブランドと事業をつくりたいです。",
-    "I'm a fourth-year university student preparing for work in Japan. Starting with planning and marketing, I hope to build my own brands and business over time.",
-    "Tôi là sinh viên năm tư đang chuẩn bị tìm việc tại Nhật. Từ lập kế hoạch và marketing, tôi muốn từng bước xây dựng thương hiệu và kinh doanh riêng.",
-    "我是一名正在准备赴日就业的大学四年级学生，希望从策划与营销出发，逐步打造自己的品牌和事业。"
+  "기획과 마케팅 분야로 진로를 준비하는 대학 4학년입니다. 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.": [
+    "기획과 마케팅 분야로 진로를 준비하는 대학 4학년입니다. 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.",
+    "企画とマーケティングの分野で進路を準備している大学4年生です。将来は自分のブランドと事業をつくりたいです。",
+    "I'm a fourth-year university student preparing for a career in planning and marketing. Over time, I hope to build my own brands and business.",
+    "Tôi là sinh viên năm tư đang chuẩn bị sự nghiệp trong lĩnh vực lập kế hoạch và marketing. Về lâu dài, tôi muốn xây dựng thương hiệu và kinh doanh riêng.",
+    "我是一名正在为策划与营销方向做准备的大学四年级学生，长期希望打造自己的品牌和事业。"
   ],
   "지금 준비하는 커리어": [
     "지금 준비하는 커리어",
@@ -112,12 +168,12 @@ const aboutTranslations = {
     "Nghề nghiệp đang chuẩn bị",
     "正在准备的职业方向"
   ],
-  "일본 취업 · 기획과 마케팅": [
-    "일본 취업 · 기획과 마케팅",
-    "日本就職・企画とマーケティング",
-    "Japan · Planning and marketing",
-    "Việc làm tại Nhật · Lập kế hoạch và marketing",
-    "日本就业 · 策划与营销"
+  "기획과 마케팅": [
+    "기획과 마케팅",
+    "企画とマーケティング",
+    "Planning and marketing",
+    "Lập kế hoạch và marketing",
+    "策划与营销"
   ],
   "자기분석과 지원서에 담을 경험을 정리하고 있습니다. 직접 만든 포트폴리오를 GitHub Pages에 배포하며, 기획자에게 신뢰감을 주는 디자인과 검은색 중심의 브랜딩도 탐색하고 있습니다.": [
     "자기분석과 지원서에 담을 경험을 정리하고 있습니다. 직접 만든 포트폴리오를 GitHub Pages에 배포하며, 기획자에게 신뢰감을 주는 디자인과 검은색 중심의 브랜딩도 탐색하고 있습니다.",
@@ -133,12 +189,12 @@ const aboutTranslations = {
     "Điều muốn xây dựng dài hạn",
     "长期想打造的事业"
   ],
-  "일본과 베트남을 잇는 브랜드": [
-    "일본과 베트남을 잇는 브랜드",
-    "日本とベトナムをつなぐブランド",
-    "Brands connecting Japan and Vietnam",
-    "Thương hiệu kết nối Nhật Bản và Việt Nam",
-    "连接日本与越南的品牌"
+  "나만의 브랜드와 브랜드 IP": [
+    "나만의 브랜드와 브랜드 IP",
+    "自分のブランドとブランドIP",
+    "My own brand and brand IP",
+    "Thương hiệu và IP thương hiệu riêng",
+    "自有品牌与品牌IP"
   ],
   "탐구하는 문화콘텐츠": [
     "탐구하는 문화콘텐츠",
@@ -188,20 +244,6 @@ const aboutTranslations = {
     "I plan to study about two hours a day, building on listening familiarity while practicing spoken English through short sentences.",
     "Tôi dự định học khoảng hai giờ mỗi ngày, tận dụng sự quen thuộc với nghe và luyện nói từ những câu ngắn.",
     "计划每天学习约两小时，在听力熟悉度的基础上，从短句开始练习英语口语。"
-  ],
-  "베트남어 · 온라인 강의 수강 계획": [
-    "베트남어 · 온라인 강의 수강 계획",
-    "ベトナム語・オンライン講座の受講計画",
-    "Vietnamese · Planned online study",
-    "Tiếng Việt · Dự định học trực tuyến",
-    "越南语 · 线上课程计划"
-  ],
-  "베트남어 학습을 이어가며 온라인 강의 수강을 계획하고 있습니다. 언어뿐 아니라 현지 문화에 대한 이해도 넓히려 합니다.": [
-    "베트남어 학습을 이어가며 온라인 강의 수강을 계획하고 있습니다. 언어뿐 아니라 현지 문화에 대한 이해도 넓히려 합니다.",
-    "ベトナム語学習を続け、オンライン講座の受講を計画しています。言語だけでなく現地文化への理解も広げたいです。",
-    "I'm continuing Vietnamese study and planning an online course, with the aim of understanding local culture as well as the language.",
-    "Tôi tiếp tục học tiếng Việt, dự định học khóa trực tuyến và muốn hiểu thêm văn hóa địa phương bên cạnh ngôn ngữ.",
-    "继续学习越南语并计划参加线上课程，同时加深对当地文化的理解。"
   ],
   "사진 · 매주 일요일 단계별 학습": [
     "사진 · 매주 일요일 단계별 학습",
@@ -301,12 +343,12 @@ const aboutTranslations = {
     "Nội dung văn hóa Hàn–Nhật",
     "韩日文化内容专业"
   ],
-  "자체 브랜드와 브랜드 IP, 일본과 베트남을 연결하는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.": [
-    "자체 브랜드와 브랜드 IP, 일본과 베트남을 연결하는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.",
-    "独自ブランドやブランドIP、日本とベトナムをつなぐ事業を目指しています。ノ・ヒヨン顧問のキャリアをロールモデルに、ブランド企画とビジネス感覚を磨きたいです。",
-    "My long-term goals include my own brands, brand IP and a business connecting Japan and Vietnam. I look to advisor Noh Hee-young's career as a role model as I develop my branding and business skills.",
-    "Tôi hướng đến thương hiệu riêng, IP thương hiệu và kinh doanh kết nối Nhật–Việt. Tôi xem sự nghiệp của cố vấn Noh Hee-young là hình mẫu để phát triển năng lực hoạch định thương hiệu và tư duy kinh doanh.",
-    "长期目标包括自有品牌、品牌IP及连接日本与越南的事业。我以卢熙英顾问的职业发展为榜样，培养品牌策划能力与商业思维。"
+  "자체 브랜드와 브랜드 IP를 만드는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.": [
+    "자체 브랜드와 브랜드 IP를 만드는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.",
+    "独自ブランドとブランドIPをつくる事業を目指しています。ノ・ヒヨン顧問のキャリアをロールモデルに、ブランド企画とビジネス感覚を磨きたいです。",
+    "My long-term goal is a business built on my own brands and brand IP. I look to advisor Noh Hee-young's career as a role model as I develop my branding and business skills.",
+    "Tôi hướng đến việc kinh doanh dựa trên thương hiệu và IP thương hiệu riêng. Tôi xem sự nghiệp của cố vấn Noh Hee-young là hình mẫu để phát triển năng lực hoạch định thương hiệu và tư duy kinh doanh.",
+    "长期目标是打造自有品牌与品牌IP的事业。我以卢熙英顾问的职业发展为榜样，培养品牌策划能力与商业思维。"
   ],
   "롤모델": [
     "롤모델",
