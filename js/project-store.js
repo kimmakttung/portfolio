@@ -10,7 +10,7 @@ const projectStore = (() => {
  }
  function localized(project){
   const language=document.documentElement.lang;
-  const locale=project.localizations?.[language];
+  const locale=project.localizations?.[language]??(language==='ne'?project.localizations?.en:undefined);
   return {...project,...locale,inputs:{...(locale?.inputs||project.inputs)}};
  }
  function merge(stored){

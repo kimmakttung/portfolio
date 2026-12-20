@@ -1,0 +1,7 @@
+/* Nepali (Devanagari). Fonts load only when Devanagari glyphs appear (unicode-range). */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Serif+Devanagari:wght@400;500&display=swap');
+/* Letter-spacing breaks conjunct shaping, and the script needs more line height. */
+html[lang="ne"] body *{letter-spacing:normal!important}
+html[lang="ne"] body :not(h1,h2,h3,.brand,.brand *,.client-logo,.client-logo *){font-family:Arial,"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif}
+html[lang="ne"] h1,html[lang="ne"] h2,html[lang="ne"] h3{font-family:Georgia,"Noto Serif Devanagari","Nirmala UI",serif;line-height:1.5}
+html[lang="ne"] p,html[lang="ne"] dd,html[lang="ne"] li{line-height:1.95}

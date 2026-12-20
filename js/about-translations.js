@@ -1,5 +1,68 @@
 'use strict';
 const aboutTranslations = {
+  "직접 기획하고 만든 웹사이트로 받은 수상 경력입니다. 각 프로젝트의 사이트와 기획서를 링크로 확인할 수 있습니다.": [
+    "직접 기획하고 만든 웹사이트로 받은 수상 경력입니다. 각 프로젝트의 사이트와 기획서를 링크로 확인할 수 있습니다.",
+    "直接企画・制作したウェブサイトでの受賞歴です。各プロジェクトのサイトと企画書はリンクから確認できます。",
+    "Awards for websites I planned and built. Links to each project site and proposal are below.",
+    "Các giải thưởng cho những website tôi tự lên ý tưởng và xây dựng. Bạn có thể xem trang web và bản kế hoạch của từng dự án qua liên kết.",
+    "这是我亲自策划并制作的网站所获得的奖项。可通过链接查看各项目的网站与策划书。"
+  ],
+  "일본 여행 중 \"이제 뭐 하지?\" 하는 고민을 줄이기 위해, 지금 있는 곳 근처의 축제·놀거리·맛집을 우연처럼 뽑아 주는 웹앱입니다.": [
+    "일본 여행 중 \"이제 뭐 하지?\" 하는 고민을 줄이기 위해, 지금 있는 곳 근처의 축제·놀거리·맛집을 우연처럼 뽑아 주는 웹앱입니다.",
+    "日本旅行中の「次はどうしよう？」という悩みを減らすため、今いる場所の近くの祭り・遊び場・グルメを偶然のように選んでくれるウェブアプリです。",
+    "A web app that cuts down the \"what now?\" moments of travelling in Japan by picking nearby festivals, attractions and restaurants as a happy accident.",
+    "Ứng dụng web giúp bớt băn khoăn \"giờ làm gì đây?\" khi du lịch Nhật Bản bằng cách ngẫu nhiên gợi ý lễ hội, điểm vui chơi và quán ăn gần bạn.",
+    "为减少日本旅行中\"接下来做什么？\"的烦恼，随机为你挑选附近的祭典、游玩地点和美食的网页应用。"
+  ],
+  "부산외국어대학교 유학 준비생과 재학 유학생이 입학·학비·캠퍼스 생활 정보를 11개 언어로 찾을 수 있게 만든 정보·생활 지원 웹사이트입니다.": [
+    "부산외국어대학교 유학 준비생과 재학 유학생이 입학·학비·캠퍼스 생활 정보를 11개 언어로 찾을 수 있게 만든 정보·생활 지원 웹사이트입니다.",
+    "釜山外国語大学への留学準備生と在学留学生が、入学・学費・キャンパス生活の情報を11言語で探せる情報・生活支援ウェブサイトです。",
+    "An information and student-life website that helps prospective and current international students at Busan University of Foreign Studies find admission, tuition and campus information in 11 languages.",
+    "Website hỗ trợ thông tin và đời sống, giúp du học sinh sắp nhập học và đang theo học tại Đại học Ngoại ngữ Busan tìm thông tin tuyển sinh, học phí và đời sống học đường bằng 11 ngôn ngữ.",
+    "帮助釜山外国语大学的预备留学生和在读留学生用11种语言查找入学、学费与校园生活信息的信息与生活支持网站。"
+  ],
+  "해커톤 수상 · 대회명과 수상 내역 입력 예정": [
+    "해커톤 수상 · 대회명과 수상 내역 입력 예정",
+    "ハッカソン受賞・大会名と受賞内容入力予定",
+    "Hackathon award · competition and prize to be added",
+    "Giải hackathon · tên cuộc thi và giải sẽ cập nhật",
+    "黑客马拉松获奖 · 比赛名称与奖项待补充"
+  ],
+  "청해진 연수 프로그램 수상 · 수상 내역 입력 예정": [
+    "청해진 연수 프로그램 수상 · 수상 내역 입력 예정",
+    "チョンヘジン研修プログラム受賞・受賞内容入力予定",
+    "Cheonghaejin training program award · prize to be added",
+    "Giải chương trình đào tạo Cheonghaejin · giải sẽ cập nhật",
+    "清海镇研修项目获奖 · 奖项待补充"
+  ],
+  "웹사이트 보기 ↗": [
+    "웹사이트 보기 ↗",
+    "ウェブサイトを見る ↗",
+    "Visit website ↗",
+    "Xem website ↗",
+    "访问网站 ↗"
+  ],
+  "기획서 보기": [
+    "기획서 보기",
+    "企画書を見る",
+    "View proposal",
+    "Xem bản kế hoạch",
+    "查看策划书"
+  ],
+  "수상 경력": [
+    "수상 경력",
+    "受賞歴",
+    "Awards",
+    "Giải thưởng",
+    "获奖经历"
+  ],
+  "웹사이트 링크 준비 중": [
+    "웹사이트 링크 준비 중",
+    "ウェブサイトリンク準備中",
+    "Website link coming soon",
+    "Liên kết website đang chuẩn bị",
+    "网站链接准备中"
+  ],
   "김도현 프로필 사진": [
     "김도현 프로필 사진",
     "キム・ドヒョンのプロフィール写真",
@@ -98,12 +161,12 @@ const aboutTranslations = {
     "Hiện tại và mục tiêu của tôi",
     "现在的我与目标"
   ],
-  "일본 취업을 준비하는 대학 4학년입니다. 기획과 마케팅을 시작으로, 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.": [
-    "일본 취업을 준비하는 대학 4학년입니다. 기획과 마케팅을 시작으로, 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.",
-    "日本就職を準備している大学4年生です。企画とマーケティングを出発点に、将来は自分のブランドと事業をつくりたいです。",
-    "I'm a fourth-year university student preparing for work in Japan. Starting with planning and marketing, I hope to build my own brands and business over time.",
-    "Tôi là sinh viên năm tư đang chuẩn bị tìm việc tại Nhật. Từ lập kế hoạch và marketing, tôi muốn từng bước xây dựng thương hiệu và kinh doanh riêng.",
-    "我是一名正在准备赴日就业的大学四年级学生，希望从策划与营销出发，逐步打造自己的品牌和事业。"
+  "기획과 마케팅 분야로 진로를 준비하는 대학 4학년입니다. 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.": [
+    "기획과 마케팅 분야로 진로를 준비하는 대학 4학년입니다. 장기적으로는 나만의 브랜드와 비즈니스를 만들어가고 싶습니다.",
+    "企画とマーケティングの分野で進路を準備している大学4年生です。将来は自分のブランドと事業をつくりたいです。",
+    "I'm a fourth-year university student preparing for a career in planning and marketing. Over time, I hope to build my own brands and business.",
+    "Tôi là sinh viên năm tư đang chuẩn bị sự nghiệp trong lĩnh vực lập kế hoạch và marketing. Về lâu dài, tôi muốn xây dựng thương hiệu và kinh doanh riêng.",
+    "我是一名正在为策划与营销方向做准备的大学四年级学生，长期希望打造自己的品牌和事业。"
   ],
   "지금 준비하는 커리어": [
     "지금 준비하는 커리어",
@@ -112,12 +175,12 @@ const aboutTranslations = {
     "Nghề nghiệp đang chuẩn bị",
     "正在准备的职业方向"
   ],
-  "일본 취업 · 기획과 마케팅": [
-    "일본 취업 · 기획과 마케팅",
-    "日本就職・企画とマーケティング",
-    "Japan · Planning and marketing",
-    "Việc làm tại Nhật · Lập kế hoạch và marketing",
-    "日本就业 · 策划与营销"
+  "기획과 마케팅": [
+    "기획과 마케팅",
+    "企画とマーケティング",
+    "Planning and marketing",
+    "Lập kế hoạch và marketing",
+    "策划与营销"
   ],
   "자기분석과 지원서에 담을 경험을 정리하고 있습니다. 직접 만든 포트폴리오를 GitHub Pages에 배포하며, 기획자에게 신뢰감을 주는 디자인과 검은색 중심의 브랜딩도 탐색하고 있습니다.": [
     "자기분석과 지원서에 담을 경험을 정리하고 있습니다. 직접 만든 포트폴리오를 GitHub Pages에 배포하며, 기획자에게 신뢰감을 주는 디자인과 검은색 중심의 브랜딩도 탐색하고 있습니다.",
@@ -133,12 +196,12 @@ const aboutTranslations = {
     "Điều muốn xây dựng dài hạn",
     "长期想打造的事业"
   ],
-  "일본과 베트남을 잇는 브랜드": [
-    "일본과 베트남을 잇는 브랜드",
-    "日本とベトナムをつなぐブランド",
-    "Brands connecting Japan and Vietnam",
-    "Thương hiệu kết nối Nhật Bản và Việt Nam",
-    "连接日本与越南的品牌"
+  "나만의 브랜드와 브랜드 IP": [
+    "나만의 브랜드와 브랜드 IP",
+    "自分のブランドとブランドIP",
+    "My own brand and brand IP",
+    "Thương hiệu và IP thương hiệu riêng",
+    "自有品牌与品牌IP"
   ],
   "탐구하는 문화콘텐츠": [
     "탐구하는 문화콘텐츠",
@@ -188,20 +251,6 @@ const aboutTranslations = {
     "I plan to study about two hours a day, building on listening familiarity while practicing spoken English through short sentences.",
     "Tôi dự định học khoảng hai giờ mỗi ngày, tận dụng sự quen thuộc với nghe và luyện nói từ những câu ngắn.",
     "计划每天学习约两小时，在听力熟悉度的基础上，从短句开始练习英语口语。"
-  ],
-  "베트남어 · 온라인 강의 수강 계획": [
-    "베트남어 · 온라인 강의 수강 계획",
-    "ベトナム語・オンライン講座の受講計画",
-    "Vietnamese · Planned online study",
-    "Tiếng Việt · Dự định học trực tuyến",
-    "越南语 · 线上课程计划"
-  ],
-  "베트남어 학습을 이어가며 온라인 강의 수강을 계획하고 있습니다. 언어뿐 아니라 현지 문화에 대한 이해도 넓히려 합니다.": [
-    "베트남어 학습을 이어가며 온라인 강의 수강을 계획하고 있습니다. 언어뿐 아니라 현지 문화에 대한 이해도 넓히려 합니다.",
-    "ベトナム語学習を続け、オンライン講座の受講を計画しています。言語だけでなく現地文化への理解も広げたいです。",
-    "I'm continuing Vietnamese study and planning an online course, with the aim of understanding local culture as well as the language.",
-    "Tôi tiếp tục học tiếng Việt, dự định học khóa trực tuyến và muốn hiểu thêm văn hóa địa phương bên cạnh ngôn ngữ.",
-    "继续学习越南语并计划参加线上课程，同时加深对当地文化的理解。"
   ],
   "사진 · 매주 일요일 단계별 학습": [
     "사진 · 매주 일요일 단계별 학습",
@@ -301,12 +350,12 @@ const aboutTranslations = {
     "Nội dung văn hóa Hàn–Nhật",
     "韩日文化内容专业"
   ],
-  "자체 브랜드와 브랜드 IP, 일본과 베트남을 연결하는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.": [
-    "자체 브랜드와 브랜드 IP, 일본과 베트남을 연결하는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.",
-    "独自ブランドやブランドIP、日本とベトナムをつなぐ事業を目指しています。ノ・ヒヨン顧問のキャリアをロールモデルに、ブランド企画とビジネス感覚を磨きたいです。",
-    "My long-term goals include my own brands, brand IP and a business connecting Japan and Vietnam. I look to advisor Noh Hee-young's career as a role model as I develop my branding and business skills.",
-    "Tôi hướng đến thương hiệu riêng, IP thương hiệu và kinh doanh kết nối Nhật–Việt. Tôi xem sự nghiệp của cố vấn Noh Hee-young là hình mẫu để phát triển năng lực hoạch định thương hiệu và tư duy kinh doanh.",
-    "长期目标包括自有品牌、品牌IP及连接日本与越南的事业。我以卢熙英顾问的职业发展为榜样，培养品牌策划能力与商业思维。"
+  "자체 브랜드와 브랜드 IP를 만드는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.": [
+    "자체 브랜드와 브랜드 IP를 만드는 사업을 목표로 합니다. 노희영 고문님의 커리어를 롤모델로 삼아 브랜드 기획과 비즈니스 감각을 키우고 싶습니다.",
+    "独自ブランドとブランドIPをつくる事業を目指しています。ノ・ヒヨン顧問のキャリアをロールモデルに、ブランド企画とビジネス感覚を磨きたいです。",
+    "My long-term goal is a business built on my own brands and brand IP. I look to advisor Noh Hee-young's career as a role model as I develop my branding and business skills.",
+    "Tôi hướng đến việc kinh doanh dựa trên thương hiệu và IP thương hiệu riêng. Tôi xem sự nghiệp của cố vấn Noh Hee-young là hình mẫu để phát triển năng lực hoạch định thương hiệu và tư duy kinh doanh.",
+    "长期目标是打造自有品牌与品牌IP的事业。我以卢熙英顾问的职业发展为榜样，培养品牌策划能力与商业思维。"
   ],
   "롤모델": [
     "롤모델",
@@ -329,12 +378,12 @@ const aboutTranslations = {
     "Toàn bộ chủ đề và ghi chú được giữ đầy đủ. Có thể đọc toàn bộ bằng ngôn ngữ đã chọn hoặc xem nguyên văn.",
     "完整收录两份思维导图的所有主题和备注，可使用所选语言阅读全文，也可查看原文。"
   ],
-  "한국어·일본어·영어·베트남어·중국어를 지원합니다. 작성 안내와 미완성 항목도 생략하지 않았습니다.": [
-    "한국어·일본어·영어·베트남어·중국어를 지원합니다. 작성 안내와 미완성 항목도 생략하지 않았습니다.",
-    "韓国語・日本語・英語・ベトナム語・中国語に対応。記入ガイドや未完成項目も省略していません。",
-    "Available in Korean, Japanese, English, Vietnamese and Chinese. Writing prompts and unfinished entries are also preserved.",
-    "Hỗ trợ tiếng Hàn, Nhật, Anh, Việt và Trung. Hướng dẫn và mục chưa hoàn thiện cũng được giữ lại.",
-    "支持韩语、日语、英语、越南语和中文，也保留填写提示及未完成项目。"
+  "한국어·일본어·영어·베트남어·중국어·네팔어를 지원합니다. 네팔어에서는 마인드맵을 영어 번역으로 보여 줍니다. 작성 안내와 미완성 항목도 생략하지 않았습니다.": [
+    "한국어·일본어·영어·베트남어·중국어·네팔어를 지원합니다. 네팔어에서는 마인드맵을 영어 번역으로 보여 줍니다. 작성 안내와 미완성 항목도 생략하지 않았습니다.",
+    "韓国語・日本語・英語・ベトナム語・中国語・ネパール語に対応。ネパール語ではマインドマップを英語訳で表示します。記入ガイドや未完成項目も省略していません。",
+    "Available in Korean, Japanese, English, Vietnamese, Chinese and Nepali. In Nepali, the mind maps are shown in English. Writing prompts and unfinished entries are also preserved.",
+    "Hỗ trợ tiếng Hàn, Nhật, Anh, Việt, Trung và Nepal. Ở tiếng Nepal, sơ đồ tư duy hiển thị bằng bản dịch tiếng Anh. Hướng dẫn và mục chưa hoàn thiện cũng được giữ lại.",
+    "支持韩语、日语、英语、越南语、中文和尼泊尔语。尼泊尔语下思维导图以英文译文显示。也保留填写提示及未完成项目。"
   ],
   "마인드맵 번역을 불러오는 중입니다.": [
     "마인드맵 번역을 불러오는 중입니다.",
@@ -349,5 +398,12 @@ const aboutTranslations = {
     "Translation could not be loaded; showing the original. Select the language again to retry.",
     "Không tải được bản dịch nên hiển thị bản gốc. Chọn lại ngôn ngữ để thử lại.",
     "译文加载失败，暂时显示原文。重新选择语言可重试。"
-  ]
+  ],
+  "AI · IT 서비스 기획": ["AI · IT 서비스 기획", "AI・ITサービス企画", "AI & IT service planning", "Hoạch định dịch vụ AI · IT", "AI · IT 服务策划"],
+  "AI와 IT 분야에 관심을 두고, 사람들이 실제로 쓰는 웹과 앱 서비스를 기획하는 일을 준비하고 있습니다. 요리미치와 클라리오 웹사이트 프로젝트에서 첫 경험을 쌓았습니다.": ["AI와 IT 분야에 관심을 두고, 사람들이 실제로 쓰는 웹과 앱 서비스를 기획하는 일을 준비하고 있습니다. 요리미치와 클라리오 웹사이트 프로젝트에서 첫 경험을 쌓았습니다.", "AIとIT分野に関心を持ち、人々が実際に使うWebやアプリのサービスを企画する仕事を目指しています。YoriMichiとCLARIOのWebサイトプロジェクトで最初の経験を積みました。", "I'm interested in AI and IT, and preparing to plan web and app services people actually use. I gained my first experience through the YoriMichi and CLARIO website projects.", "Tôi quan tâm đến AI và IT, đang chuẩn bị cho công việc hoạch định dịch vụ web và ứng dụng mà mọi người thực sự sử dụng. Tôi đã có kinh nghiệm đầu tiên qua dự án website YoriMichi và CLARIO.", "我关注AI与IT领域，正在为策划人们真正使用的网页和应用服务做准备。通过YoriMichi和CLARIO网站项目积累了最初的经验。"],
+  "웹·앱 기획 · 마케팅": ["웹·앱 기획 · 마케팅", "Web・アプリ企画・マーケティング", "Web & app planning · Marketing", "Hoạch định web/ứng dụng · Marketing", "网页·应用策划 · 市场营销"],
+  "AWARDS & PROJECTS": ["AWARDS & PROJECTS", "AWARDS & PROJECTS", "AWARDS & PROJECTS", "AWARDS & PROJECTS", "AWARDS & PROJECTS"],
+  "수상과 웹사이트 프로젝트": ["수상과 웹사이트 프로젝트", "受賞とWebサイトプロジェクト", "Awards & website projects", "Giải thưởng & dự án website", "获奖与网站项目"],
+  "직접 기획한 웹사이트 프로젝트입니다. 요리미치는 해커톤에서 상을 받았습니다. 각 프로젝트의 사이트와 기획서를 링크로 확인할 수 있습니다.": ["직접 기획한 웹사이트 프로젝트입니다. 요리미치는 해커톤에서 상을 받았습니다. 각 프로젝트의 사이트와 기획서를 링크로 확인할 수 있습니다.", "自ら企画したWebサイトプロジェクトです。YoriMichiはハッカソンで受賞しました。各プロジェクトのサイトと企画書はリンクから確認できます。", "Website projects I planned. YoriMichi won an award at a hackathon. You can open each project's site and plan from the links.", "Các dự án website do tôi lên kế hoạch. YoriMichi đã đoạt giải tại một cuộc thi hackathon. Bạn có thể xem trang web và bản kế hoạch qua các liên kết.", "这是我亲自策划的网站项目。YoriMichi在黑客松中获奖。可通过链接查看各项目的网站和策划书。"],
+  "청해진 연수 프로그램 · 웹사이트 제작 과제": ["청해진 연수 프로그램 · 웹사이트 제작 과제", "チョンヘジン研修プログラム・Webサイト制作課題", "Cheonghaejin training program · Website project assignment", "Chương trình đào tạo Cheonghaejin · Bài tập làm website", "青海镇研修项目 · 网站制作课题"]
 };

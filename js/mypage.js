@@ -19,6 +19,7 @@ const T = {
 let activeRole='member', activeEmail='', lang='ko';
 function setLanguage(){
  try{lang=localStorage.getItem('dohyun-language')||'ko';}catch{lang='ko';}
+ if(lang==='ne')lang='en';
  if(!T[lang])lang='ko';
  document.documentElement.lang=lang;
  for(const el of document.querySelectorAll('[data-t]'))el.textContent=T[lang][el.dataset.t]||T.ko[el.dataset.t];

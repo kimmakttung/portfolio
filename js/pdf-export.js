@@ -15,15 +15,16 @@ const proposalPDF = (() => {
     ja: {proposal: '企画書', empty: '内容がありません。'},
     en: {proposal: 'Proposal', empty: 'No content has been added.'},
     vi: {proposal: 'Bản đề xuất', empty: 'Chưa có nội dung.'},
-    'zh-CN': {proposal: '策划书', empty: '尚未填写内容。'}
+    'zh-CN': {proposal: '策划书', empty: '尚未填写内容。'},
+    ne: {proposal: 'योजना-पत्र', empty: 'अझै कुनै सामग्री छैन।'}
   };
   let queue = Promise.resolve();
 
   const yieldToBrowser = () => new Promise(resolve => setTimeout(resolve, 0));
 
   function font(language, size, weight = 400) {
-    const primary = {ko: 'Noto Sans CJK KR', ja: 'Noto Sans CJK JP', 'zh-CN': 'Noto Sans CJK SC'}[language] || 'Noto Sans';
-    return `${weight} ${size}px "${primary}","Noto Sans CJK KR","Noto Sans CJK JP","Noto Sans CJK SC",Arial,sans-serif`;
+    const primary = {ko: 'Noto Sans CJK KR', ja: 'Noto Sans CJK JP', 'zh-CN': 'Noto Sans CJK SC', ne: 'Noto Sans Devanagari'}[language] || 'Noto Sans';
+    return `${weight} ${size}px "${primary}","Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari","Noto Sans CJK KR","Noto Sans CJK JP","Noto Sans CJK SC",Arial,sans-serif`;
   }
 
   function filename(title) {

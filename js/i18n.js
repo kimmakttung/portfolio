@@ -708,6 +708,13 @@ const translations = {
 };
 Object.assign(translations, {"홈": ["홈", "ホーム", "Home", "Trang chủ", "首页"], "자세히 알아보기": ["자세히 알아보기", "もっと見る", "Explore my story", "Tìm hiểu thêm", "了解更多"], "언어를 변경했습니다.": ["언어를 변경했습니다.", "言語を変更しました。", "Language changed.", "Đã đổi ngôn ngữ.", "语言已切换。"]});
 Object.assign(translations, {"보유 자격증": ["보유 자격증", "資格", "Certification", "Chứng chỉ", "资格证书"], "JLPT N1 보유": ["JLPT N1 보유", "JLPT N1 取得", "JLPT N1 certified", "Đã đạt JLPT N1", "持有 JLPT N1 证书"]});
+Object.assign(translations, {
+  "AI와 IT 기술로 웹과 앱 서비스를 기획하는 일에 관심을 두고 있습니다.": ["AI와 IT 기술로 웹과 앱 서비스를 기획하는 일에 관심을 두고 있습니다.", "AIとIT技術を使ったWeb・アプリサービスの企画に関心があります。", "I'm interested in planning web and app services with AI and IT.", "Tôi quan tâm đến việc hoạch định dịch vụ web và ứng dụng bằng công nghệ AI và IT.", "我对运用AI和IT技术策划网页与应用服务感兴趣。"],
+  "AI 서비스": ["AI 서비스", "AIサービス", "AI services", "Dịch vụ AI", "AI服务"],
+  "웹 기획": ["웹 기획", "Web企画", "Web planning", "Hoạch định web", "网页策划"],
+  "앱 기획": ["앱 기획", "アプリ企画", "App planning", "Hoạch định ứng dụng", "应用策划"],
+  "AI · IT": ["AI · IT", "AI・IT", "AI · IT", "AI · IT", "AI · IT"]
+});
 if (typeof aboutTranslations !== 'undefined') Object.assign(translations, aboutTranslations);
 if (typeof projectTranslations !== 'undefined') Object.assign(translations, projectTranslations);
 Object.assign(translations, {"소셜 채널": ["소셜 채널", "ソーシャルメディア", "Social channels", "Mạng xã hội", "社交平台"], "링크 준비 중": ["링크 준비 중", "リンク準備中", "Link coming soon", "Sắp có liên kết", "链接准备中"], "소셜 계정 링크는 추후 연결할 예정입니다.": ["소셜 계정 링크는 추후 연결할 예정입니다.", "アカウントのリンクは後日追加予定です。", "Social profile links will be added later.", "Liên kết tài khoản sẽ được bổ sung sau.", "社交账号链接将在之后添加。"]});
@@ -725,9 +732,11 @@ Object.assign(translations, {
   "브랜드 실험실":["브랜드 실험실","ブランド実験室","Brand Lab","Phòng thí nghiệm","品牌实验室"],
   "작업실":["작업실","作業室","Workroom","Phòng làm việc","工作室"]
 });
-const languageCodes = ['ko', 'ja', 'en', 'vi', 'zh-CN'];
+if (typeof neTranslations !== 'undefined') for (const key in neTranslations) if (translations[key]) translations[key][5] = neTranslations[key];
+const languageCodes = ['ko', 'ja', 'en', 'vi', 'zh-CN', 'ne'];
 let currentLanguage = 'ko';
-function t(source) { return translations[source]?.[languageCodes.indexOf(currentLanguage)] ?? source; }
+// Nepali falls back to English where a Nepali string is missing.
+function t(source) { const row = translations[source]; return row?.[languageCodes.indexOf(currentLanguage)] ?? (currentLanguage === 'ne' ? row?.[2] : undefined) ?? source; }
 const textNodes = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {

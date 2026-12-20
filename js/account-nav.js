@@ -14,7 +14,8 @@ if(nav){
     ja:['ログイン','マイページ'],
     en:['Log in','My account'],
     vi:['Đăng nhập','Tài khoản'],
-    'zh-CN':['登录','我的账户']
+    'zh-CN':['登录','我的账户'],
+    ne:['लगइन','मेरो खाता']
   };
   let loggedIn=false;
   function updateLabel(){
