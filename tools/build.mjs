@@ -94,10 +94,11 @@ ${[['webH', 'webP', k => k.web, 'id="work"'], ['workH', 'workP', k => !k.web, ''
 
   c.cases.forEach((k, i) => {
     const nx = c.cases[(i + 1) % c.cases.length];
-    page(c, `works/${k.id}.html`, { title: `${k.t} | ${c.name}`, desc: k.s, cls: 'case', body: ({ home }) => `<article>
+    page(c, `works/${k.id}.html`, { title: `${k.t} | ${c.name}`, desc: k.s, cls: 'case', body: ({ r, home }) => `<article>
 <header class="top ${k.id}"><div><a class="back" href="${home}#work">${e(c.back)}</a><p>${e(k.event)}</p><h1>${e(k.t)}</h1><p class="lead">${e(k.s)}</p>${k.links ? `<p class="go">${k.links.map(([a, u], i) => `<a class="btn${i ? ' line' : ''}" href="${u}" target="_blank" rel="noopener">${e(a)}</a>`).join('')}</p>` : ''}</div>${icon(k.art, boxes[k.art])}</header>
 <dl class="band facts">${k.facts.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join('')}</dl>
 <div class="band parts">${k.parts.map(([h, p]) => `<section><h2>${e(h)}</h2><p>${e(p)}</p></section>`).join('')}</div>
+${k.shots ? `<ol class="shots">${k.shots.map(([f, t]) => `<li><img src="${r}images/works/${k.id}-${f}.webp" alt="" width="660" height="1310" loading="lazy"><p>${e(t)}</p></li>`).join('')}</ol>` : ''}
 ${k.learn ? `<section class="learn ${k.id}"><h2>${e(c.learnH)}</h2><p>${e(k.learn)}</p></section>` : ''}
 </article>
 <a class="next ${nx.id}" href="${nx.id}.html"><span>${e(c.next)}</span><strong>${e(nx.t)}</strong>${icon(nx.art, boxes[nx.art])}</a>` });
