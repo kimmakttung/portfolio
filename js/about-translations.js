@@ -245,12 +245,12 @@ const aboutTranslations = {
     "Biến việc học thành thực hành",
     "将学习转化为实践"
   ],
-  "좋은 글과 자료를 실천 과제로 바꾸고, 학습·운동·취업 준비를 통합해 꾸준히 실행하는 방식을 선호합니다. 아래 마인드맵에는 이런 방향의 바탕이 된 경험과 생각을 원문 그대로 담았습니다.": [
-    "좋은 글과 자료를 실천 과제로 바꾸고, 학습·운동·취업 준비를 통합해 꾸준히 실행하는 방식을 선호합니다. 아래 마인드맵에는 이런 방향의 바탕이 된 경험과 생각을 원문 그대로 담았습니다.",
-    "文章や資料から実践課題をつくり、学習・運動・就職準備を統合して続けることを好みます。以下のマインドマップには、その土台となった経験と思考を原文で掲載しています。",
-    "I like turning useful writing and resources into practical tasks and connecting study, exercise and job preparation into a consistent system. The mind maps below preserve the experiences and thoughts behind that direction.",
-    "Tôi thích chuyển tài liệu hữu ích thành nhiệm vụ thực hành và kết hợp học tập, vận động, tìm việc thành hệ thống bền vững. Các sơ đồ bên dưới giữ nguyên trải nghiệm và suy nghĩ làm nền tảng.",
-    "倾向于将有价值的文章和资料转化为实践任务，把学习、运动和求职整合为持续执行的系统。下方导图原文记录了这些方向背后的经历与思考。"
+  "좋은 글과 자료를 실천 과제로 바꾸고, 학습·운동·취업 준비를 통합해 꾸준히 실행하는 방식을 선호합니다.": [
+    "좋은 글과 자료를 실천 과제로 바꾸고, 학습·운동·취업 준비를 통합해 꾸준히 실행하는 방식을 선호합니다.",
+    "文章や資料から実践課題をつくり、学習・運動・就職準備を統合して続けることを好みます。",
+    "I like turning useful writing and resources into practical tasks and connecting study, exercise and job preparation into a consistent system.",
+    "Tôi thích chuyển tài liệu hữu ích thành nhiệm vụ thực hành và kết hợp học tập, vận động, tìm việc thành hệ thống bền vững.",
+    "倾向于将有价值的文章和资料转化为实践任务，把学习、运动和求职整合为持续执行的系统。"
   ],
   "번역 대신 원문 보기": [
     "번역 대신 원문 보기",
