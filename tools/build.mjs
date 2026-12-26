@@ -1,22 +1,24 @@
 // 사용법: node tools/build.mjs
 // content/*.mjs 의 글로 홈과 기획 상세 페이지를 만든다. 생성된 HTML은 직접 고치지 않는다.
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
-import { draw } from './art.mjs';
 
 const SITE = 'https://kimmakttung.github.io/portfolio/';
 const MAIL = 'k89313360@gmail.com';
 const root = new URL('../', import.meta.url);
-const order = ['ko', 'ja', 'en', 'vi', 'zh-CN'];
+const order = ['ko', 'ja', 'en', 'vi', 'zh-CN', 'ne'];
 const langs = (await Promise.all(readdirSync(new URL('content/', root)).filter(f => f.endsWith('.mjs')).map(f => import(new URL('content/' + f, root)))))
   .map(m => m.default).sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
 
 const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const icon = (k, box = '-110 -150 220 220', cls = '') => `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${draw(k)}</svg>`;
-const boxes = { gonggi: '-105 -72 210 145', ddakji: '-98 -98 196 196', yut: '-100 -105 200 210', yoyo: '-90 -152 180 220', hat: '-112 -82 224 150', lantern: '-118 -116 236 230', passport: '-104 -116 216 226' };
 const fonts = {
-  ko: 'Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600', ja: 'Dela+Gothic+One&family=IBM+Plex+Sans+JP:wght@400;600',
-  en: 'Do+Hyeon&family=IBM+Plex+Sans:wght@400;600', vi: 'Saira+Semi+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600', 'zh-CN': 'ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;600',
+  ko: 'Noto+Serif+KR:wght@500;600;900&family=IBM+Plex+Sans+KR:wght@400;600', ja: 'Noto+Serif+JP:wght@500;600;900&family=IBM+Plex+Sans+JP:wght@400;600',
+  en: 'Noto+Serif:wght@500;600;900&family=IBM+Plex+Sans:wght@400;600', vi: 'Noto+Serif:wght@500;600;900&family=IBM+Plex+Sans:wght@400;600',
+  'zh-CN': 'Noto+Serif+SC:wght@500;600;900&family=Noto+Sans+SC:wght@400;600', ne: 'Noto+Serif+Devanagari:wght@500;600;900&family=Noto+Sans+Devanagari:wght@400;600',
 };
+const latin = 'Playfair+Display:ital,wght@0,800;1,500';
+const mark = ([a, b]) => `${e(a)}<em>${e(b)}</em>`;
+const label = k => k.short || k.name.join('').replace(/[.,]$/, '');
+const cover = (k, r, lazy) => `<img src="${r}images/works/${k.id}-cover.webp" alt="${e(k.cover)}" width="1800" height="856"${lazy ? ' loading="lazy"' : ''}>`;
 
 function page(c, path, { title, desc, body, cls = '' }) {
   const r = '../'.repeat((c.dir + path).split('/').length - 1), home = r + c.dir + 'index.html';
@@ -29,7 +31,7 @@ function page(c, path, { title, desc, body, cls = '' }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${e(title)}</title>
 <meta name="description" content="${e(desc)}">
-<meta name="theme-color" content="#6b1b3c">
+<meta name="theme-color" content="#f4efe3">
 <link rel="canonical" href="${url(c)}">
 ${langs.map(l => `<link rel="alternate" hreflang="${l.code}" href="${url(l)}">`).join('\n')}
 <meta property="og:type" content="website">
@@ -42,22 +44,22 @@ ${langs.map(l => `<link rel="alternate" hreflang="${l.code}" href="${url(l)}">`)
 <link rel="icon" href="${r}images/brand-favicon-32.png">
 <link rel="apple-touch-icon" href="${r}images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fonts[c.code]}&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${latin}&family=${fonts[c.code]}&display=swap">
 <link rel="stylesheet" href="${r}css/site.css">
 <script src="${r}js/site.js" defer></script>
 </head>
 <body class="${cls}">
 <a class="skip" href="#main">${e(c.skip)}</a>
-<header class="bar"><a class="logo" href="${home}">${e(c.name)}</a><nav>${Object.entries(c.nav).map(([k, v]) => `<a class="n-${k}" href="${home}#${k}">${e(v)}</a>`).join('')}</nav>${switcher}</header>
+<header class="bar wrap"><a class="logo" href="${home}">${e(c.name)}</a><nav>${Object.entries(c.nav).map(([k, v]) => `<a class="n-${k}" href="${home}#${k}">${e(v)}</a>`).join('')}</nav>${switcher}</header>
 <main id="main">
 ${body({ r, home })}
 </main>
-<section class="contact band" id="contact">
+<footer class="wrap" id="contact">
 <h2>${e(c.contact.h)}</h2>
 <p>${e(c.contact.p)}</p>
 <p class="mail"><a href="mailto:${MAIL}">${MAIL}</a><button type="button" data-copy="${MAIL}" data-done="${e(c.contact.copied)}" hidden>${e(c.contact.copy)}</button></p>
-<footer><span>© ${e(c.name)}</span><a href="${r}login.html">${e(c.admin)}</a><a href="#main">${e(c.top)}</a></footer>
-</section>
+<p class="end"><span>© ${e(c.name)}</span><a href="${r}login.html">${e(c.admin)}</a><a href="#main">${e(c.top)}</a></p>
+</footer>
 </body>
 </html>
 `;
@@ -66,42 +68,44 @@ ${body({ r, home })}
   writeFileSync(out, html);
 }
 
-// 첫 화면 그림: 상모 띠가 사진 뒤와 앞을 지나며 몸을 감는다.
-const spots = { hat: [548, 92, .95, 0, 82], yut: [96, 205, .8, -8, 102], gonggi: [112, 520, 1, 0, 84], ddakji: [612, 640, .82, 0, 106], yoyo: [664, 372, .82, 0, 82] };
-const ribbon = (d, w = 25) => `<path d="${d}" fill="none" stroke="#3d0a20" stroke-opacity=".3" stroke-width="${w}" transform="translate(5 9)" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d9c9cf" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${w - 7}" transform="translate(0 -3)" stroke-linecap="round"/>`;
-const stage = (c, r) => `<svg class="stage" viewBox="0 0 720 780" role="group" aria-label="${e(c.hero.alt)}">
-<circle cx="365" cy="430" r="300" fill="#84284f"/>
-${ribbon('M548 34C420-30 190 10 170 150C152 290 400 330 560 250C640 212 650 300 606 420')}
-<image href="${r}images/profile-transparent.webp" x="112" y="106" width="504" height="674"/>
-${ribbon('M606 420C560 556 420 606 280 612C150 614 60 640 40 770', 27)}
-${c.cases.filter(k => !k.web).map(k => { const [x, y, s, rot, ly] = spots[k.art]; return `<a href="${r + c.dir}works/${k.id}.html" class="spot"><title>${e(k.t)}</title><rect x="${x - 90}" y="${y - 90}" width="180" height="${ly + 105}" fill="transparent"/><g transform="translate(${x} ${y}) scale(${s}) rotate(${rot})"><g class="hop">${draw(k.art)}</g></g><text x="${x}" y="${y + ly}" text-anchor="middle">${e(k.thing)}</text></a>`; }).join('\n')}
-</svg>`;
-
+// name 과 cover 가 있는 사례는 큰 그림 기사로, 나머지는 목록 한 줄로 보인다.
 for (const c of langs) {
-  page(c, 'index.html', { title: c.title, desc: c.desc, cls: 'home', body: ({ r }) => `<section class="hero"><div class="say">
+  const main = c.cases.filter(k => k.cover), rest = c.cases.filter(k => !k.cover), href = (k, r) => `${r + c.dir}works/${k.id}.html`;
+  page(c, 'index.html', { title: c.title, desc: c.desc, cls: 'home', body: ({ r }) => `<div class="wrap">
+<div class="mast"><p class="brand">${mark([c.brand[0] + ' ', c.brand[1]])}</p><p>${e(c.tag)}</p></div>
+<section class="intro"><div>
 <h1>${c.hero.h.map(l => `<span>${e(l)}</span>`).join(' ')}</h1>
 <p>${e(c.hero.p)}</p>
 <ul>${c.hero.facts.map(f => `<li>${e(f)}</li>`).join('')}</ul>
-<p class="go"><a class="btn" href="#work">${e(c.hero.cta)}</a><a class="btn line" href="#contact">${e(c.hero.mail)}</a></p>
-<p class="note">${e(c.hero.note)}</p>
-</div>${stage(c, r)}</section>
-${[['webH', 'webP', k => k.web, 'id="work"'], ['workH', 'workP', k => !k.web, '']].map(([h, p, f, id]) => `<section class="work" ${id}><div class="band head"><h2>${e(c[h])}</h2><p>${e(c[p])}</p></div>
-<div class="tiles">${c.cases.filter(f).map(k => `<a class="tile ${k.id}" href="${r + c.dir}works/${k.id}.html">${icon(k.art, boxes[k.art])}<div><p>${e(k.kind)}</p><h3>${e(k.t)}</h3><p>${e(k.s)}</p><span>${e(c.read)}</span></div></a>`).join('\n')}</div></section>`).join('\n')}
-<section class="more band" id="more"><div class="head"><h2>${e(c.moreH)}</h2><p>${e(c.moreP)}</p></div>
-<ul>${c.more.map(([t, d, w]) => `<li><h3>${e(t)}</h3><p>${e(d)}</p><small>${e(w)}</small></li>`).join('')}</ul></section>
-<section class="about" id="about"><img src="${r}images/profile-casual.webp" alt="${e(c.about.alt)}" width="900" height="1200" loading="lazy"><div class="band"><h2>${e(c.about.h)}</h2>${c.about.p.map(p => `<p>${e(p)}</p>`).join('')}
-<dl>${c.about.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl></div></section>` });
+</div><nav class="toc" aria-label="${e(c.contents)}"><h2>${e(c.contents)}</h2>
+${main.map(k => `<a href="#${k.id}"><b>${e(label(k))}</b><i></i><span>${e(k.kind)}</span></a>`).join('\n')}
+<a href="#index"><b>${e(c.indexH)}</b><i></i><span>${rest.length}</span></a>
+</nav></section>
+<div id="work">${main.map((k, i) => `<article class="feature" id="${k.id}">
+<h2><a href="${href(k, r)}"><span class="en">${mark(k.name)}</span> <span class="ttl">${e(k.t)}</span></a></h2>
+<a class="plate" href="${href(k, r)}" tabindex="-1" aria-hidden="true">${cover(k, r, i)}</a>
+<div class="sum"><p>${e(k.s)}</p><div><strong>${e(k.kind)}</strong><a class="read" href="${href(k, r)}" aria-label="${e(label(k) + ' ' + c.read)}">${e(c.read)} →</a></div></div>
+</article>`).join('\n')}</div>
+<section class="list" id="index"><div><h2>${e(c.indexH)}</h2><p>${e(c.indexP)}</p></div>
+<ul>${rest.map(k => `<li><a href="${href(k, r)}"><b>${e(k.t)}</b><i></i><span>${e(k.kind)}</span></a></li>`).join('\n')}</ul></section>
+<section class="list more" id="more"><div><h2>${e(c.moreH)}</h2><p>${e(c.moreP)}</p></div>
+<ul>${c.more.map(([t, d]) => `<li><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ul></section>
+<section class="about" id="about"><img src="${r}images/profile-casual.webp" alt="${e(c.about.alt)}" width="900" height="1200" loading="lazy"><div><h2>${e(c.about.h)}</h2>${c.about.p.map(p => `<p>${e(p)}</p>`).join('')}
+<dl>${c.about.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl></div></section>
+</div>` });
 
   c.cases.forEach((k, i) => {
     const nx = c.cases[(i + 1) % c.cases.length];
-    page(c, `works/${k.id}.html`, { title: `${k.t} | ${c.name}`, desc: k.s, cls: 'case', body: ({ r, home }) => `<article>
-<header class="top ${k.id}"><div><a class="back" href="${home}#work">${e(c.back)}</a><p>${e(k.event)}</p><h1>${e(k.t)}</h1><p class="lead">${e(k.s)}</p>${k.links ? `<p class="go">${k.links.map(([a, u], i) => `<a class="btn${i ? ' line' : ''}" href="${u}" target="_blank" rel="noopener">${e(a)}</a>`).join('')}</p>` : ''}</div>${icon(k.art, boxes[k.art])}</header>
-<dl class="band facts">${k.facts.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join('')}</dl>
-<div class="band parts">${k.parts.map(([h, p]) => `<section><h2>${e(h)}</h2><p>${e(p)}</p></section>`).join('')}</div>
+    page(c, `works/${k.id}.html`, { title: `${k.t} | ${c.name}`, desc: k.s, cls: 'case', body: ({ r, home }) => `<article class="wrap">
+<header class="top"><a class="back" href="${home}#${k.cover ? k.id : 'index'}">← ${e(c.back)}</a>
+<h1>${k.name ? `<span class="en">${mark(k.name)}</span> ` : ''}<span class="ttl">${e(k.t)}</span></h1><p class="event">${e(k.event)}</p></header>
+${k.cover ? `<div class="plate">${cover(k, r)}</div>` : ''}
+<div class="lead"><p>${e(k.s)}</p>${k.links ? `<p class="go">${k.links.map(([a, u]) => `<a class="read" href="${u}" target="_blank" rel="noopener">${e(a)} ↗</a>`).join('')}</p>` : ''}</div>
+<dl class="facts">${k.facts.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join('')}</dl>
+<div class="parts">${k.parts.map(([h, p]) => `<section><h2>${e(h)}</h2><p>${e(p)}</p></section>`).join('')}${k.learn ? `<section class="learn"><h2>${e(c.learnH)}</h2><p>${e(k.learn)}</p></section>` : ''}</div>
 ${k.shots ? `<ol class="shots">${k.shots.map(([f, t]) => `<li><img src="${r}images/works/${k.id}-${f}.webp" alt="" width="660" height="1310" loading="lazy"><p>${e(t)}</p></li>`).join('')}</ol>` : ''}
-${k.learn ? `<section class="learn ${k.id}"><h2>${e(c.learnH)}</h2><p>${e(k.learn)}</p></section>` : ''}
-</article>
-<a class="next ${nx.id}" href="${nx.id}.html"><span>${e(c.next)}</span><strong>${e(nx.t)}</strong>${icon(nx.art, boxes[nx.art])}</a>` });
+<a class="next" href="${nx.id}.html"><span>${e(c.next)}</span><strong>${e(nx.t)}</strong></a>
+</article>` });
   });
 }
 console.log(langs.map(l => l.code).join(', '), '생성 완료');
