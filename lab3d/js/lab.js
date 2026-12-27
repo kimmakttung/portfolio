@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { applyRoomLight, captureReflections, spill } from './room-light.js';
+import { createHoloScreens } from './holo.js';
 import { poses } from './path.js';
 
 const { gsap, ScrollTrigger } = window;
@@ -152,6 +153,8 @@ export async function createLab(sections, page, onProgress) {
     });
   });
 
+  const holo = createHoloScreens(scene, page.blocks, sections);
+
   /* Sizes and effects */
   let composer = null, bloom = null, ratio = Math.min(devicePixelRatio, light ? 1.6 : 1.75);
   if (!light) {
@@ -171,6 +174,7 @@ export async function createLab(sections, page, onProgress) {
     renderer.setPixelRatio(ratio);
     renderer.setSize(view.w, view.h, false);
     if (composer) { composer.setPixelRatio(ratio); composer.setSize(view.w, view.h); }
+    holo.layout(view, aim);
     if (still) draw();
   }
 
@@ -181,20 +185,25 @@ export async function createLab(sections, page, onProgress) {
   const pointer = { x: 0, y: 0, px: 0, py: 0 };
   let active = -1, hover = -1, last = 0, time = 0;
 
-  function place() {
-    const angle = degToRad(pose.angle);
+  // Point a camera from a pose; `sway` adds the pointer's parallax.
+  function aim(eye, step, sway = 0) {
+    const at = typeof step === 'number' ? steps[step] : step;
+    const angle = degToRad(at.angle);
     const aspect = view.w / view.h;
     // Narrow screens see less to the sides, so widen the lens and step back a little.
     const tall = THREE.MathUtils.clamp((1.5 - aspect) / 1.05, 0, 1);
-    const radius = Math.min(pose.radius + tall * .5, 5.75);
-    const sway = still ? 0 : 1;
+    const radius = Math.min(at.radius + tall * .5, 5.75);
     const a = angle + pointer.px * .035 * sway;
-    camera.position.set(Math.cos(a) * radius, pose.height - pointer.py * .12 * sway, -Math.sin(a) * radius);
-    camera.lookAt(pose.x, pose.y, pose.z);
-    camera.fov = Math.min(pose.fov + tall * 20, 86);
-    camera.aspect = aspect;
-    camera.setViewOffset(view.w, view.h, -view.right * view.w, view.up * view.h, view.w, view.h);
-    table.rotation.y = angle - degToRad(-90 + 72 * pose.turn);
+    eye.position.set(Math.cos(a) * radius, at.height - pointer.py * .12 * sway, -Math.sin(a) * radius);
+    eye.lookAt(at.x, at.y, at.z);
+    eye.fov = Math.min(at.fov + tall * 20, 86);
+    eye.aspect = aspect;
+    eye.setViewOffset(view.w, view.h, -view.right * view.w, view.up * view.h, view.w, view.h);
+  }
+  function place() {
+    aim(camera, pose, still ? 0 : 1);
+    camera.updateMatrixWorld();
+    table.rotation.y = degToRad(pose.angle + 90 - 72 * pose.turn);
   }
 
   const spotAt = new THREE.Vector3();
@@ -215,11 +224,25 @@ export async function createLab(sections, page, onProgress) {
       photos.children.forEach((photo, i) => { photo.position.y = photo.userData.y + Math.sin(time * .5 + i * 1.7) * .025; });
     }
   }
+  // The floating photos carry real screens and covers from the projects.
+  photos.children.forEach((photo, i) => {
+    let face;
+    photo.traverse((mesh) => { if (/^photo_\d+$/.test(mesh.name) && mesh.isMesh) face = mesh.material; });
+    if (!face) return;
+    texture(`assets/photo-${i + 1}.webp`).then((map) => {
+      map.flipY = false;
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      face.emissiveMap = map;
+      if (still) draw();
+    }).catch(() => {});
+  });
   photos.children.forEach((photo) => { photo.userData.y = photo.position.y; });
 
   function draw(delta = 0) {
     place();
     paint(delta);
+    holo.draw(camera, view, time, still, page.sheet.open);
     if (composer) composer.render(delta); else renderer.render(scene, camera);
   }
 
@@ -239,7 +262,7 @@ export async function createLab(sections, page, onProgress) {
       onToggle: ({ isActive }) => {
         if (!isActive) return;
         canvas.classList.add('swap');
-        setTimeout(() => { Object.assign(pose, steps[i * 2]); setActive(i - 1); draw(); canvas.classList.remove('swap'); }, 350);
+        setTimeout(() => { Object.assign(pose, steps[i * 2]); holo.screens.forEach((screen, k) => { screen.enter = k === i ? 1 : 0; }); setActive(i - 1); draw(); canvas.classList.remove('swap'); }, 350);
       },
     }));
   } else {
@@ -257,9 +280,9 @@ export async function createLab(sections, page, onProgress) {
       animation: timeline, trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: light ? 1.1 : .9,
     });
     page.blocks.forEach((block, i) => {
-      const box = block.querySelector('.panel');
-      if (i > 0) gsap.fromTo(box, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', immediateRender: true, scrollTrigger: { trigger: block, start: 'top 45%', end: 'top 5%', scrub: true } });
-      if (i < page.blocks.length - 1) gsap.fromTo(box, { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: block, start: 'bottom 95%', end: 'bottom 60%', scrub: true } });
+      const screen = holo.screens[i];
+      if (i > 0) gsap.fromTo(screen, { enter: 0 }, { enter: 1, ease: 'none', scrollTrigger: { trigger: block, start: 'top 38%', end: 'top 2%', scrub: .4 } });
+      if (i < page.blocks.length - 1) gsap.fromTo(screen, { leave: 0 }, { leave: 1, ease: 'none', scrollTrigger: { trigger: block, start: 'bottom 98%', end: 'bottom 72%', scrub: .4 } });
     });
     page.blocks.forEach((block, i) => ScrollTrigger.create({
       trigger: block, start: 'top 50%', end: 'bottom 50%', onToggle: ({ isActive }) => { if (isActive) setActive(i - 1); },
@@ -302,7 +325,7 @@ export async function createLab(sections, page, onProgress) {
   let slow = 0, frames = 0;
   function wake() { if (still) draw(); }
   function frame(now) {
-    if (document.hidden || page.sheet.open || lab.paused) { last = 0; return; }
+    if (document.hidden || (page.sheet.open && light) || lab.paused) { last = 0; return; }
     const gap = last ? (now - last) / 1000 : 0;
     const delta = Math.min(gap, .05);
     last = now;
@@ -319,6 +342,8 @@ export async function createLab(sections, page, onProgress) {
   const lab = { renderer, scene, camera, pose, steps, draw, timeline, paused: false, setActive, resize, step: (t) => { time += t; } };
 
   addEventListener('resize', resize);
+  document.fonts?.addEventListener?.('loadingdone', () => { holo.layout(view, aim); if (still) draw(); });
+  page.sheet.addEventListener('close', () => { if (still || light) draw(); });
   resize();
   setActive(-1);
   onProgress(.97);

@@ -86,36 +86,60 @@ dt { color: var(--soft); font-size: 15px; }
 .contacts a { font-weight: 600; text-underline-offset: 5px; text-decoration-color: var(--accent); }
 .blank { color: var(--soft); }
 
-/* Detail sheet */
-dialog {
-  position: fixed; inset: 0 0 0 auto; margin: 0; border: 0; padding: 0; z-index: 5;
-  width: min(620px, 100%); max-width: none; height: 100%; max-height: none;
-  background: #151212; color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
+/* Hologram screens: js/holo.js places each panel in the room */
+.holo .panel {
+  position: fixed; left: 0; top: 0; width: clamp(350px, 40vw, 460px); padding: 34px 36px 36px;
+  transform-origin: 0 0; will-change: transform; visibility: hidden;
 }
-dialog::backdrop { background: #0009; }
-dialog[open] { animation: slide .45s cubic-bezier(.2, .8, .2, 1); }
-@keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+.holo .hero .panel { width: max-content; }
+.holo .panel :is(h1, h2, .line) { text-shadow: 0 0 22px #8cc8ff66; }
+.holo h1 { font-size: clamp(34px, 3.6vw, 54px); }
+.holo h2 { font-size: clamp(34px, 3.3vw, 48px); }
+.holo .hint { margin-top: 26px; }
+.holo .shade {
+  background: linear-gradient(0deg, #0b0a0a80 0, #0b0a0a00 22%), linear-gradient(180deg, #0b0a0abf 0, #0b0a0a00 16%);
+}
+
+/* Detail: the same hologram, opened large in the middle of the lab */
+dialog {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
+  width: min(1080px, 94vw); max-width: none; height: min(720px, 88vh); max-height: none;
+  color: var(--ink); overflow: hidden auto; overscroll-behavior: contain;
+  background:
+    repeating-linear-gradient(0deg, #8cc8ff0a 0 1px, #0000 1px 4px),
+    linear-gradient(160deg, #0b1a26e6, #070c12eb 60%);
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  outline: 1px solid #8cc8ff80;
+  box-shadow: 0 0 70px #64aaeb40, inset 0 0 60px #64aaeb1f;
+}
+dialog::backdrop { background: #05070a73; }
+dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes project {
+  0% { transform: scaleY(.012); opacity: .2; } 35% { opacity: 1; } 42% { opacity: .55; } 50% { opacity: 1; }
+}
 #sheet-close {
   position: sticky; top: 14px; z-index: 1; display: block; margin: 14px 14px -58px auto;
-  min-height: 44px; padding: 0 18px; border-radius: 99px; background: #0b0a0acc; font-size: 15px;
+  min-height: 44px; padding: 0 18px; border-radius: 99px; background: #0b1722e6; font-size: 15px;
 }
-#sheet-body > img { display: block; width: 100%; height: auto; }
-#sheet-body > img.tall { height: min(62vh, 560px); object-fit: cover; object-position: 50% 38%; }
-#sheet-body > video { display: block; height: min(68vh, 620px); aspect-ratio: 660 / 1310; margin: 0 auto; background: #0b0a14; }
-#sheet-body.film { background: linear-gradient(#0b0a14 0 30%, #151212 62%); }
-.text { padding: 34px clamp(20px, 6vw, 44px) 60px; }
-.text h2 { font-size: 34px; }
+#sheet-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100%; }
+#sheet-body.film { grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); }
+.media { padding: 36px 0 36px 36px; align-self: center; }
+.media img { display: block; width: 100%; height: auto; }
+.media img.tall { max-height: min(620px, 76vh); object-fit: cover; object-position: 50% 40%; }
+.media video { display: block; height: min(640px, 78vh); max-width: 100%; aspect-ratio: 660 / 1310; margin: 0 auto; background: #0b0a14; }
+.text { padding: 48px 40px 48px 44px; align-self: center; }
+.text h2 { font-size: 34px; text-shadow: 0 0 22px #8cc8ff66; }
 .text dl { margin-top: 24px; display: grid; gap: 8px; }
 .text dl div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); align-items: baseline; }
 .text dd { font-size: 16px; }
-.text h3 { margin-top: 34px; font-size: 19px; color: var(--accent); }
-.text h3 + p { margin-top: 6px; }
-.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+.text h3 { margin-top: 26px; font-size: 18px; color: var(--accent); }
+.text h3 + p { margin-top: 4px; font-size: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .links a {
   display: grid; place-items: center; min-height: 48px; padding: 0 22px; border-radius: 99px;
-  background: #ffffff17; text-decoration: none; font-weight: 600; font-size: 16px;
+  background: #8cc8ff24; text-decoration: none; font-weight: 600; font-size: 16px;
 }
-.links a:hover { background: #ffffff29; }
+.links a:hover { background: #8cc8ff40; }
 
 /* Phones and narrow windows: scene on top, panel at the bottom */
 @media (max-width: 820px) {
@@ -136,8 +160,17 @@ dialog[open] { animation: slide .45s cubic-bezier(.2, .8, .2, 1); }
   .points li { padding: 5px 12px; }
   .more { margin-top: 20px; }
   .contacts { margin-top: 18px; gap: 8px; }
-  dialog { inset: auto 0 0; width: 100%; height: 92%; border-radius: 22px 22px 0 0; }
-  @keyframes slide { from { transform: translateY(80px); opacity: 0; } }
+  .holo .panel, .holo .hero .panel { width: calc(100vw - 32px); max-width: 520px; padding: 20px 20px 22px; }
+  .holo h1 { font-size: clamp(27px, 8vw, 40px); }
+  .holo h2 { font-size: clamp(29px, 8.4vw, 40px); }
+  .holo .hint { margin-top: 12px; }
+  .holo .shade { background: linear-gradient(0deg, #0b0a0acc 0, #0b0a0a00 50%), linear-gradient(180deg, #0b0a0a99 0, #0b0a0a00 14%); }
+  dialog { width: calc(100vw - 20px); height: 90%; background: linear-gradient(160deg, #0b1a26f5, #070c12f7 60%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #sheet-body, #sheet-body.film { display: block; }
+  .media { padding: 0; }
+  .media img.tall { max-height: 52vh; }
+  .media video { height: 62vh; }
+  .text { padding: 28px 22px 48px; }
 }
 @media (max-height: 560px) and (min-width: 821px) { h1, h2 { font-size: 34px; } .more { margin-top: 16px; } }
 

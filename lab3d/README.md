@@ -9,6 +9,7 @@
 | 문구, 칩, 상세 시트, 연락처 빈칸 | `js/content.js` |
 | 카메라가 멈추는 자리 (`phone`은 휴대폰용) | `js/path.js` |
 | 장면, 스크롤, 클릭, 화질 자동 조절 | `js/lab.js` |
+| 홀로그램 화면(hologram screen)의 위치와 유리 효과 | `js/holo.js` |
 | 구운 빛, 반사 | `js/room-light.js` |
 | 레이아웃과 색 | `style.css` |
 

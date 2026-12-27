@@ -48,7 +48,7 @@ function sheetContent({ title, sheet }) {
   if (sheet.links) {
     text.append(make('div', { className: 'links' }, ...sheet.links.map(([label, href]) => outside(label, href))));
   }
-  return [...nodes, text];
+  return [make('div', { className: 'media' }, ...nodes), text];
 }
 
 export function buildPage(sections) {
