@@ -6,6 +6,7 @@ table (1.6 m across). In Blender -Y is the front, -X the bookshelf wall and
 """
 import math
 from pathlib import Path
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -98,7 +99,7 @@ class MeshBuilder:
                 middle = base + (a + b) / 2
                 self.face(quad, mat, toward=middle * 2 - centre, shift=shift)
 
-    def build(self, name, parent=None):
+    def build(self, name, parent=None, smooth=False):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.verts, [], [list(f) for f in self.faces])
         for mat in self.mats:
@@ -109,6 +110,13 @@ class MeshBuilder:
         for loop, uv in zip(layer.data, self.uvs):
             loop.uv = uv
         mesh.validate()
+        if smooth:
+            joined = bmesh.new()
+            joined.from_mesh(mesh)
+            bmesh.ops.remove_doubles(joined, verts=joined.verts, dist=1e-5)
+            joined.to_mesh(mesh)
+            joined.free()
+            mesh.shade_smooth()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
         obj.parent = parent
