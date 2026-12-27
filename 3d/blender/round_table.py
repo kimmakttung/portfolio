@@ -8,13 +8,13 @@ SIDES = 48
 UP = Vector((0, 0, 1))
 
 
-def lathe(mesh, profile, mat_for, loop=ring):
+def lathe(mesh, profile, mat_for, loop=ring, sides=SIDES):
     """Spin (radius, z) pairs, listed bottom to top, into an outward surface."""
-    loops = [loop(r, z, SIDES) for r, z in profile]
+    loops = [loop(r, z, sides) for r, z in profile]
     for band, (low, high) in enumerate(zip(loops, loops[1:])):
         (r0, z0), (r1, z1) = profile[band], profile[band + 1]
-        for i in range(SIDES):
-            j = (i + 1) % SIDES
+        for i in range(sides):
+            j = (i + 1) % sides
             quad = [low[i], low[j], high[j], high[i]]
             middle = sum(quad, Vector()) / 4
             out = Vector((middle.x, middle.y, 0)).normalized()

@@ -10,12 +10,13 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
+import bookshelf
 import common
 import hanging_globe
 import lab_room
 import round_table
 
-MODELS = [lab_room, round_table, hanging_globe]
+MODELS = [lab_room, round_table, hanging_globe, bookshelf]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
                  "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
@@ -23,6 +24,8 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                     "angle": ((1.9, -2.3, 1.75), (0, 0, .45), 32)},
     "hanging_globe": {"front": ((0, -2.5, 1.75), (0, 0, 2.05), 36),
                       "angle": ((1.9, -2.6, 1.35), (0, 0, 1.75), 24)},
+    "bookshelf": {"front": ((-.9, 0, 1.75), (-5, 0, 1.75), 21),
+                  "angle": ((-1.3, -3.3, 1.6), (-4.9, .7, 1.7), 22)},
 }
 
 
@@ -30,7 +33,8 @@ def export():
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "blender/lab.blend"), compress=True)
     bpy.ops.export_scene.gltf(filepath=str(ROOT / "models/lab.glb"),
                               export_format="GLB", export_yup=True,
-                              export_image_format="AUTO", export_extras=False)
+                              export_image_format="AUTO", export_extras=False,
+                              export_gpu_instances=True)
 
 
 def see_through_backs():
