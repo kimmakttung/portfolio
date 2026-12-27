@@ -11,7 +11,7 @@ from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 HALF_WIDTH, HALF_DEPTH, HEIGHT = 7.0, 6.0, 5.0
 CORNER = 2.2                    # how far each corner is cut off
 SIDES = 96
-OCULUS, OCULUS_DEPTH = 2.7, .4  # round recess in the ceiling, above the table
+OCULUS, OCULUS_DEPTH = 3.4, .4  # round recess in the ceiling, above the table
 COVE = .22                      # lit gap between the ceiling panel and the walls
 UP = Vector((0, 0, 1))
 # Walls run counter-clockwise from the right-hand one.
@@ -61,7 +61,7 @@ def rug():
     wool = material("rug_wool", "#3b3633", 1)
     red = material("rug_red_line", "#8e1a22", .9)
     mesh, top = MeshBuilder(), .018
-    edge = TABLE_DIAMETER / 2 + 1.3
+    edge = TABLE_DIAMETER / 2 + 1.15
     loops = [ring(edge, 0, SIDES), ring(edge, top, SIDES), ring(edge - .13, top, SIDES),
              ring(edge - .16, top, SIDES)]
     mesh.face(loops[3], wool, UP * 99)

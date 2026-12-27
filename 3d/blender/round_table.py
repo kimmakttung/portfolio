@@ -4,9 +4,9 @@ from mathutils import Vector
 from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 
 HEIGHT, RUG_TOP = .78, .018
-GIRTH = TABLE_DIAMETER / 1.6      # the pedestal grows with the top
+GIRTH = TABLE_DIAMETER / 1.8      # the pedestal grows with the top
 SIDES = 128
-FLUTES, PER_FLUTE = 40, 6
+FLUTES, PER_FLUTE = 48, 6
 UP = Vector((0, 0, 1))
 
 
@@ -36,7 +36,7 @@ def fluted(radius, z, sides):
 
 def table_top():
     """A polished black marble disc held in a slim metal rim."""
-    marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=2.3)
+    marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=3.3)
     mesh, r = MeshBuilder(), TABLE_DIAMETER / 2
     nose, middle = .013, HEIGHT - .013      # a half-round metal nosing
     profile = [(r - .20, HEIGHT - .06), (r - .05, HEIGHT - .034), (r - nose, middle - nose)]

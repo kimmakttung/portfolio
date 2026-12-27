@@ -11,12 +11,12 @@ from mathutils import Vector
 from common import MeshBuilder, ball, empty, material, ring
 from round_table import HEIGHT as TABLE, lathe
 
-RADIUS, CENTRE = .62, 2.02
+RADIUS, CENTRE = 1.0, 2.36
 LEAN = math.radians(23.4)               # towards the front
 POINTS = 20000                          # spread evenly over the whole sphere
 BUSAN = (35.18, 129.08)
 FRONT_LONGITUDE = 129.08                # faces the front at rest
-GROW = 1.4                              # the projector, against its first drawing
+GROW = 2.2                              # the projector, against its first drawing
 LIGHT = "#bfe0ff"                       # the cool white shared by all holograms
 
 
@@ -59,16 +59,16 @@ def dots():
         lon = math.degrees(k * golden) % 360 - 180
         near_busan = on_sphere(lat, lon).angle(on_sphere(*BUSAN)) < .03
         if lat > -62 and is_land(lat, lon) and not near_busan:
-            dot(mesh, lat, lon, .004, near)
-            dot(mesh, lat, lon, .004, far, inward=True, corners=4)
-    dot(mesh, *BUSAN, .014, red)
+            dot(mesh, lat, lon, .0062, near)
+            dot(mesh, lat, lon, .0062, far, inward=True, corners=4)
+    dot(mesh, *BUSAN, .021, red)
     return mesh
 
 
 def grid():
     """Hairline meridians and parallels, every 30 degrees."""
     line = material("holo_line", LIGHT, .5, glow=.8, alpha=.28, two_sided=True)
-    mesh, half = MeshBuilder(), .0014
+    mesh, half = MeshBuilder(), .0019
     for lon in range(0, 360, 30):
         sideways = on_sphere(0, lon + 90) * half
         path = [on_sphere(lat, lon, RADIUS) for lat in range(-90, 91, 3)]
