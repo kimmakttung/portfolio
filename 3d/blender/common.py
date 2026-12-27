@@ -1,0 +1,105 @@
+"""Shared helpers for the conect labo low-poly models (Blender 5.3, bpy).
+
+Units are metres. The origin is the floor point under the centre of the round
+table (1.6 m across). In Blender -Y is the front, -X the bookshelf wall and
++X the exhibition-screen wall; the GLB export turns Z-up into Y-up.
+"""
+import math
+import bpy
+from mathutils import Vector
+
+TABLE_DIAMETER = 1.6
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.unit_settings.system = "METRIC"
+
+
+def srgb(hex_color):
+    """'#rrggbb' to the linear RGBA that Blender materials expect."""
+    channels = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+                 for c in channels) + (1.0,)
+
+
+def material(name, color, roughness=.8, metallic=0.0, glow=0.0):
+    mat = bpy.data.materials.get(name)
+    if mat:
+        return mat
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    # Exported as single-sided, so walls vanish when seen from outside.
+    mat.use_backface_culling = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = srgb(color)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    if glow:
+        bsdf.inputs["Emission Color"].default_value = srgb(color)
+        bsdf.inputs["Emission Strength"].default_value = glow
+    return mat
+
+
+class MeshBuilder:
+    """Collects flat-shaded faces and turns them into one named object."""
+
+    def __init__(self):
+        self.verts, self.faces, self.slots, self.mats = [], [], [], []
+
+    def face(self, points, mat, toward=None):
+        """Add a face; `toward` is a point its front side must look at."""
+        points = [Vector(p) for p in points]
+        if toward is not None:
+            normal = sum((points[i].cross(points[(i + 1) % len(points)])
+                          for i in range(len(points))), Vector())
+            centre = sum(points, Vector()) / len(points)
+            if normal.dot(Vector(toward) - centre) < 0:
+                points.reverse()
+        if mat not in self.mats:
+            self.mats.append(mat)
+        start = len(self.verts)
+        self.verts += points
+        self.faces.append(range(start, start + len(points)))
+        self.slots.append(self.mats.index(mat))
+
+    def box(self, origin, x_axis, y_axis, z_axis, mat):
+        """A box from a corner and its three edge vectors."""
+        o, x, y, z = (Vector(v) for v in (origin, x_axis, y_axis, z_axis))
+        centre = o + (x + y + z) / 2
+        for a, b, c in ((x, y, z), (y, z, x), (z, x, y)):
+            for base in (o, o + c):
+                quad = [base, base + a, base + a + b, base + b]
+                middle = base + (a + b) / 2
+                self.face(quad, mat, toward=middle * 2 - centre)
+
+    def build(self, name, parent=None):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(self.verts, [], [list(f) for f in self.faces])
+        for mat in self.mats:
+            mesh.materials.append(mat)
+        for polygon, slot in zip(mesh.polygons, self.slots):
+            polygon.material_index = slot
+        mesh.validate()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = parent
+        return obj
+
+
+def empty(name, parent=None):
+    obj = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = parent
+    return obj
+
+
+def ring(radius, z, sides=24):
+    return [Vector((radius * math.cos(math.tau * i / sides),
+                    radius * math.sin(math.tau * i / sides), z))
+            for i in range(sides)]
+
+
+def triangles():
+    return sum(len(p.vertices) - 2 for o in bpy.data.objects
+               if o.type == "MESH" for p in o.data.polygons)
