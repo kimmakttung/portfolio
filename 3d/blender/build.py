@@ -12,11 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
 import common
 import lab_room
+import round_table
 
-MODELS = [lab_room]
+MODELS = [lab_room, round_table]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
                  "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
+    "round_table": {"front": ((0, -2.9, 1.25), (0, 0, .62), 30),
+                    "angle": ((1.9, -2.3, 1.75), (0, 0, .45), 32)},
 }
 
 
@@ -56,6 +59,8 @@ def preview(name):
     light((0, 0, 3.0), 260, (1, .86, .72), .5, reflected=False)
     for x in (-3.4, 3.4):
         light((x, -.6, 2.9), 130, (1, .8, .62), .4, reflected=False)
+    if name != "lab_room":      # soft fill so close-ups show the shaded side
+        light((-1.6, -3.4, 1.1), 26, (1, .84, .7), .6, reflected=False)
     world = bpy.data.worlds.new("preview_world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)
@@ -71,7 +76,7 @@ def preview(name):
     scene.camera = camera
     for shot, (position, target, lens) in SHOTS[name].items():
         for outside in ("city_skyline", "night_sky"):   # would hide the room from above
-            bpy.data.objects[outside].hide_render = shot == "angle"
+            bpy.data.objects[outside].hide_render = (name, shot) == ("lab_room", "angle")
         camera.location = position
         camera.rotation_euler = (Vector(target) - Vector(position)).to_track_quat("-Z", "Y").to_euler()
         camera.data.lens = lens

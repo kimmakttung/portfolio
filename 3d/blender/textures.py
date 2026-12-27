@@ -28,10 +28,10 @@ def save(name, pixels):
     Image.fromarray(np.clip(pixels, 0, 255).astype("uint8")).save(OUT / name, quality=88)
 
 
-def smoked_oak():
+def wood(name, dark, light, contrast=.2):
     size = 1024
     grain = noise(size, size, 5, 420) * .5 + noise(size, size, 40, 900) * .7 + noise(size, size, 2, 90) * .25
-    save("smoked_oak.jpg", blend((30, 21, 16), (74, 52, 39), .5 + grain * .2))
+    save(name, blend(dark, light, .5 + grain * contrast))
 
 
 def black_marble(name, slabs=0):
@@ -78,8 +78,9 @@ def night_sky():
 
 
 OUT.mkdir(exist_ok=True)
-smoked_oak()
+wood("smoked_oak.jpg", (30, 21, 16), (74, 52, 39))
 black_marble("marble_wall.jpg")
 black_marble("marble_floor.jpg", slabs=4)
 night_facade()
 night_sky()
+wood("dark_walnut.jpg", (20, 13, 10), (60, 40, 30), .15)
