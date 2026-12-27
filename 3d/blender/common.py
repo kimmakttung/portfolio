@@ -140,6 +140,24 @@ def tube(mesh, radius, low, high, mat, sides=12):
     mesh.face(top, mat, Vector((0, 0, 99)))
 
 
+def ball(radius, mat, across=48, down=24):
+    """A sphere around the origin; build it with smooth=True."""
+    def point(i, j):
+        tilt, turn = math.pi * j / down, math.tau * (i % across) / across
+        return Vector((math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn),
+                       math.cos(tilt))) * radius
+    mesh = MeshBuilder()
+    for j in range(down):
+        for i in range(across):
+            quad = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)]
+            if j == 0:
+                quad.pop(0)
+            elif j == down - 1:
+                quad.pop()
+            mesh.face(quad, mat, sum(quad, Vector()) * 9)
+    return mesh
+
+
 def empty(name, parent=None):
     obj = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(obj)

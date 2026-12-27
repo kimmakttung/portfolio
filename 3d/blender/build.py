@@ -16,10 +16,11 @@ import exhibition_screen
 import hologram_globe
 import hologram_photos
 import lab_room
+import lamps
 import round_table
 
 MODELS = [lab_room, round_table, bookshelf, exhibition_screen,
-          hologram_globe, hologram_photos]
+          hologram_globe, hologram_photos, lamps]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
                  "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
@@ -31,6 +32,10 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                           "angle": ((1.0, -3.3, 1.6), (4.9, .5, 1.55), 22)},
     "holograms": {"front": ((0, -4.0, 1.55), (0, 0, 1.62), 27),
                   "angle": ((-2.3, -3.2, 1.5), (0, 0, 1.55), 24)},
+    "lamps": {"front": ((-2.7, -.7, 1.6), (-3.35, 3.1, 1.9), 27),
+              "angle": ((2.3, .5, 1.6), (3.9, -3.0, 1.7), 24)},
+    "lab_full": {"front": ((0, -4.15, 1.6), (0, 4, 1.62), 17),
+                 "angle": ((3.3, -3.2, 2.0), (-2.2, 2.4, 1.35), 17)},
 }
 
 
@@ -39,7 +44,8 @@ def export():
     bpy.ops.export_scene.gltf(filepath=str(ROOT / "models/lab.glb"),
                               export_format="GLB", export_yup=True,
                               export_image_format="AUTO", export_extras=False,
-                              export_gpu_instances=True)
+                              export_gpu_instances=True, export_lights=True,
+                              export_import_convert_lighting_mode="COMPAT")
 
 
 def see_through_backs():

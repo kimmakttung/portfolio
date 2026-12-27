@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from common import MeshBuilder, empty, material, ring, tube
+from common import MeshBuilder, ball, empty, material, ring, tube
 from round_table import HEIGHT as TABLE
 
 RADIUS, CENTRE = .42, 1.74
@@ -80,25 +80,6 @@ def grid():
     return mesh
 
 
-def sphere():
-    """A breath of light that gives the globe its body."""
-    haze = material("holo_haze", LIGHT, .5, glow=.3, alpha=.03)
-    mesh, across, down = MeshBuilder(), 48, 24
-
-    def point(i, j):
-        return on_sphere(90 - 180 * j / down, 360 * (i % across) / across, RADIUS * .985)
-    for j in range(down):
-        for i in range(across):
-            quad = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)]
-            if j == 0:
-                quad.pop(0)
-            elif j == down - 1:
-                quad.pop()
-            centre = sum(quad, Vector()) / len(quad)
-            mesh.face(quad, haze, centre * 9)
-    return mesh
-
-
 def projector():
     """A slim bronze puck on the table with a ring of light."""
     metal = material("dark_bronze", "#4a3a2c", .35, .9)
@@ -133,7 +114,9 @@ def build():
     axis.location.z = CENTRE
     axis.rotation_euler.x = LEAN
     spin = empty("globe_spin", axis)
-    sphere().build("globe_haze", spin, smooth=True)
+    # A breath of light that gives the globe its body.
+    haze = material("holo_haze", LIGHT, .5, glow=.3, alpha=.03)
+    ball(RADIUS * .985, haze).build("globe_haze", spin, smooth=True)
     grid().build("globe_grid", spin)
     dots().build("globe_dots", spin)
     return globe
