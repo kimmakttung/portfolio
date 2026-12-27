@@ -93,16 +93,16 @@ def placeholder_photos():
     """Quiet abstract landscapes that stand in until real photos arrive."""
     shapes = "PLPPLLP"              # portrait or landscape, as in photo_frames.py
     for number, shape in enumerate(shapes, 1):
-        width, height = (384, 512) if shape == "P" else (512, 384)
+        width, height = (768, 1024) if shape == "P" else (1024, 768)
         tone = rng.uniform(.85, 1.1)
         x, y = np.meshgrid(np.arange(width), np.linspace(0, 1, height))
         pixels = blend((22, 34, 50), (128, 164, 196), 1 - np.abs(y - .55) * 1.6)
-        cx, cy, r = width * rng.uniform(.3, .7), height * rng.uniform(.26, .4), 34
+        cx, cy, r = width * rng.uniform(.3, .7), height * rng.uniform(.26, .4), 68
         disc = np.clip(r - np.hypot(x - cx, y * height - cy), 0, 1)[..., None]
         sun = np.array((226, 240, 252))
         pixels = pixels * (1 - disc) + sun * disc
         for layer in range(4):
-            line = .52 + layer * .12 + noise(1, width, 190, 1)[0] * .035 + noise(1, width, 26, 1)[0] * .005
+            line = .52 + layer * .12 + noise(1, width, 380, 1)[0] * .035 + noise(1, width, 52, 1)[0] * .005
             pixels[y > line] = np.array((84, 116, 146)) * (1 - layer * .24)
         pixels += rng.normal(0, 3, (height, width, 1))
         save(f"photo_{number:02}.jpg", pixels * tone)

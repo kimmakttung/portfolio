@@ -41,6 +41,12 @@ def outline(width, height):
             x, z = sorted((s * w, s * (w - CORNER))), sorted((t * h, t * (h - CORNER)))
             bar(x[0], t * h - LINE, x[1], t * h + LINE, bright)
             bar(s * w - LINE, z[0], s * w + LINE, z[1], bright)
+    for k in range(int(width / .02) + 1):       # a fine scale along the lower edge
+        x, long = -width / 2 + k * .02, .012 if k % 5 == 0 else .006
+        bar(x - LINE / 3, -h - .008 - long, x + LINE / 3, -h - .008, edge)
+    for s in (-1, 1):                           # small crosses at half height
+        bar(s * (w + .012) - .006, -LINE / 2, s * (w + .012) + .006, LINE / 2, bright)
+        bar(s * (w + .012) - LINE / 2, -.006, s * (w + .012) + LINE / 2, .006, bright)
     return mesh
 
 

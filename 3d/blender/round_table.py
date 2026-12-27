@@ -4,7 +4,8 @@ from mathutils import Vector
 from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 
 HEIGHT, RUG_TOP = .74, .018
-SIDES = 48
+SIDES = 128
+FLUTES, PER_FLUTE = 32, 6
 UP = Vector((0, 0, 1))
 
 
@@ -24,17 +25,24 @@ def lathe(mesh, profile, mat_for, loop=ring, sides=SIDES):
 
 
 def fluted(radius, z, sides):
-    """A ring whose every other point sits deeper, giving faceted flutes."""
-    return [p * (1 if i % 2 else .9) + UP * (z - p.z * (1 if i % 2 else .9))
-            for i, p in enumerate(ring(radius, z, sides))]
+    """A ring with rounded hollows between narrow ridges."""
+    points = []
+    for i, p in enumerate(ring(radius, z, sides)):
+        depth = 1 - .11 * math.sin(math.pi * (i % PER_FLUTE) / PER_FLUTE) ** .8
+        points.append(Vector((p.x * depth, p.y * depth, z)))
+    return points
 
 
 def table_top():
     """A polished black marble disc held in a slim metal rim."""
     marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=1.7)
     mesh, r = MeshBuilder(), TABLE_DIAMETER / 2
-    profile = [(r - .16, HEIGHT - .055), (r - .01, HEIGHT - .024), (r, HEIGHT - .018),
-               (r, HEIGHT - .002), (r - .002, HEIGHT), (r - .010, HEIGHT)]
+    nose, middle = .013, HEIGHT - .013      # a half-round metal nosing
+    profile = [(r - .20, HEIGHT - .06), (r - .05, HEIGHT - .034), (r - nose, middle - nose)]
+    profile += [(r - nose + nose * math.sin(math.pi * k / 8), middle - nose * math.cos(math.pi * k / 8))
+                for k in range(1, 9)]
+    profile += [(r - .017, HEIGHT), (r - .018, HEIGHT - .0015), (r - .020, HEIGHT - .0015),
+                (r - .021, HEIGHT)]
     loops = lathe(mesh, profile, lambda _: metal())
     mesh.face(loops[-1], marble, UP * 99, shift=(.85, .85))
     mesh.face(loops[0], metal(), UP * -99)
@@ -48,20 +56,20 @@ def metal():
 def table_base():
     """One waisted, fluted metal pedestal instead of four legs."""
     mesh, foot = MeshBuilder(), RUG_TOP + .022
-    plate = lathe(mesh, [(.40, RUG_TOP), (.40, foot - .004), (.396, foot)], lambda _: metal())
+    plate = lathe(mesh, [(.41, RUG_TOP), (.41, foot - .010), (.407, foot - .003), (.40, foot)], lambda _: metal())
     mesh.face(plate[-1], metal(), UP * 99)
-    steps, top = 8, HEIGHT - .05
+    steps, top = 28, HEIGHT - .05
     profile = []
     for k in range(steps + 1):
         t = k / steps
         waist = .225 + .13 * abs(2 * t - .9) ** 2.2
         profile.append((waist, foot + (top - foot) * t))
-    lathe(mesh, profile, lambda _: metal(), fluted)
+    lathe(mesh, profile, lambda _: metal(), fluted, FLUTES * PER_FLUTE)
     return mesh
 
 
 def build():
     table = empty("round_table")
-    table_top().build("table_top", table)
-    table_base().build("table_base", table)
+    table_top().build("table_top", table, smooth=35)
+    table_base().build("table_base", table, smooth=50)
     return table

@@ -28,6 +28,7 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                     "angle": ((.75, -2.75, 1.85), (0, 0, .5), 30)},
     "bookshelf": {"front": ((-.9, 0, 1.75), (-5, 0, 1.75), 21),
                   "angle": ((-1.3, -3.3, 1.6), (-4.9, .7, 1.7), 22)},
+    "bookshelf_close": {"front": ((-3.2, -.2, 1.5), (-5, .4, 1.55), 32)},
     "exhibition_screen": {"front": ((.9, 0, 1.6), (5, 0, 1.6), 24),
                           "angle": ((1.0, -3.3, 1.6), (4.9, .5, 1.55), 22)},
     "holograms": {"front": ((0, -4.0, 1.55), (0, 0, 1.62), 27),

@@ -106,7 +106,8 @@ class MeshBuilder:
                 middle = base + (a + b) / 2
                 self.face(quad, mat, toward=middle * 2 - centre, shift=shift)
 
-    def build(self, name, parent=None, smooth=False):
+    def build(self, name, parent=None, smooth=0):
+        """`smooth` rounds off edges flatter than that many degrees."""
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.verts, [], [list(f) for f in self.faces])
         for mat in self.mats:
@@ -124,6 +125,7 @@ class MeshBuilder:
             joined.to_mesh(mesh)
             joined.free()
             mesh.shade_smooth()
+            mesh.set_sharp_from_angle(angle=math.radians(smooth))
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
         obj.parent = parent
@@ -141,7 +143,7 @@ def tube(mesh, radius, low, high, mat, sides=12):
 
 
 def ball(radius, mat, across=48, down=24):
-    """A sphere around the origin; build it with smooth=True."""
+    """A sphere around the origin; build it with smooth=60."""
     def point(i, j):
         tilt, turn = math.pi * j / down, math.tau * (i % across) / across
         return Vector((math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn),

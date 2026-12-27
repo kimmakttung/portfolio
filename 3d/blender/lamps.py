@@ -29,7 +29,7 @@ def build():
         tube(fitting, .016, drop + radius + .01, drop + radius + .07, metal, 16)
         tube(fitting, radius * .42, drop + radius * .90, drop + radius + .01, metal, 24)
         fitting.build(f"lamp_fitting_{number:02}", lamp)
-        glass = ball(radius, opal, 32, 16).build(f"lamp_glass_{number:02}", lamp, smooth=True)
+        glass = ball(radius, opal, 32, 16).build(f"lamp_glass_{number:02}", lamp, smooth=60)
         glass.location.z = drop
         glass.visible_shadow = False    # lets the light inside reach the room
         data = bpy.data.lights.new(f"lamp_light_{number:02}", "POINT")

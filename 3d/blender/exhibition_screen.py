@@ -85,5 +85,5 @@ def build():
     halo().build("screen_halo", screen)
     cabinet, pot = console()
     cabinet.build("screen_console", screen)
-    pot.build("console_vase", screen)
+    pot.build("console_vase", screen, smooth=50)
     return screen
