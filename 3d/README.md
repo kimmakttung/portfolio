@@ -23,3 +23,5 @@ Units are metres and the origin is the floor under the round table's centre.
 | `library_ladder`, `bookshelf`, `round_table`, `lab_room` | hide or move as a whole |
 
 `blender/land_mask.png` comes from Natural Earth (public domain).
+
+`bake.py`는 방의 빛을 구워 사이트용 모델을 만든다. 사이트는 `lab3d/`에 있다.

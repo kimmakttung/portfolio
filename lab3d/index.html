@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>conect labo 3D 연구실</title>
+<meta name="claude:search" content="김도현의 마케팅·기획 포트폴리오 conect labo의 3D 연구실 데모. 스크롤하면 카메라가 밤의 펜트하우스 연구실 가운데 원형 테이블을 한 바퀴 돌며 기획자 이야기, CLARIO, YORIMICHI, 제주신화 IP 기획, 새로운 연결을 차례로 보여 준다. 검정 바탕에 홀로그램 지구본과 서재, 전시 스크린이 있는 스크롤형 3D 웹사이트.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사람과 문화, 브랜드를 연결하는 기획자 김도현의 3D 포트폴리오">
+<meta name="theme-color" content="#0b0a0a">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+</script>
+</head>
+<body class="loading">
+
+<div id="loader" role="status" aria-live="polite">
+  <p class="mark">conect labo</p>
+  <p id="load-text">연구실 문을 여는 중 <b id="load-number">0%</b></p>
+  <div class="bar"><i id="load-bar"></i></div>
+</div>
+
+<canvas id="lab" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<header>
+  <a class="mark" href="#top">conect labo</a>
+  <nav aria-label="연구실 메뉴" id="menu"></nav>
+</header>
+
+<main id="top">
+  <section class="hero" data-stop="0">
+    <div class="pin">
+      <div class="panel">
+        <h1>사람과 문화, 브랜드를<br>연결합니다</h1>
+        <p class="line">마케팅·기획자 김도현의 연구실</p>
+        <p class="hint">아래로 스크롤하세요</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <button id="sheet-close" type="button" aria-label="상세 닫기">닫기</button>
+  <div id="sheet-body"></div>
+</dialog>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

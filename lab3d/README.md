@@ -1,0 +1,26 @@
+# conect labo 3D 연구실 (데모)
+
+스크롤로 원형 테이블(round table)을 한 바퀴 도는 포트폴리오. 빌드 과정 없이 정적 파일로 열린다.
+
+    python3 -m http.server      # 저장소 루트에서 실행한 뒤 /lab3d/ 열기
+
+| 고칠 것 | 파일 |
+| --- | --- |
+| 문구, 칩, 상세 시트, 연락처 빈칸 | `js/content.js` |
+| 카메라가 멈추는 자리 (`phone`은 휴대폰용) | `js/path.js` |
+| 장면, 스크롤, 클릭, 화질 자동 조절 | `js/lab.js` |
+| 구운 빛, 반사 | `js/room-light.js` |
+| 레이아웃과 색 | `style.css` |
+
+`vendor/`는 three.js r188(MIT, esbuild로 압축)과 GSAP 3.15.1(standard license) 사본이다.
+
+## 모델과 빛 다시 만들기
+
+`3d/blender/build.py`로 `lab.blend`를 만든 뒤:
+
+    python 3d/blender/bake.py OUT 64          # CPU 4코어에서 약 3분
+    npx gltf-transform webp OUT/lab.baked.glb OUT/a.glb --quality 86
+    npx gltf-transform meshopt OUT/a.glb lab3d/assets/lab.glb --level medium --quantize-color 14
+
+`OUT/light_*.png`는 WebP(quality 92)로 바꿔 `lab3d/assets/`에, `OUT/books.json`은 그대로 넣는다.
+파일 크기가 바뀌면 `js/lab.js`의 `FILES`(로딩 진행률 계산용)도 맞춘다.

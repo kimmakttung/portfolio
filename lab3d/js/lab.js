@@ -1,0 +1,317 @@
+// The 3D lab: loads the model, follows the scroll, answers the pointer.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { applyRoomLight, captureReflections, spill } from './room-light.js';
+import { poses } from './path.js';
+
+const { gsap, ScrollTrigger } = window;
+const { damp, degToRad } = THREE.MathUtils;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = matchMedia('(max-width: 820px)');
+const light = small.matches || matchMedia('(pointer: coarse)').matches;   // phones: lighter effects
+
+// File sizes keep the percentage honest when the server sends no length.
+const FILES = { model: ['assets/lab.glb', 3262700], books: ['assets/books.json', 48000], room: ['assets/light_room.webp', 147292], table: ['assets/light_table.webp', 38234] };
+
+async function download(onProgress) {
+  const total = Object.values(FILES).reduce((sum, [, size]) => sum + size, 0);
+  const got = {};
+  const report = () => onProgress(Math.min(Object.values(got).reduce((a, b) => a + b, 0) / total, 1));
+  const entries = await Promise.all(Object.entries(FILES).map(async ([key, [url, size]]) => {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+    const reader = answer.body.getReader(), parts = [];
+    got[key] = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got[key] = Math.min(got[key] + value.length, size);
+      report();
+    }
+    got[key] = size;
+    report();
+    return [key, new Blob(parts)];
+  }));
+  return Object.fromEntries(entries);
+}
+
+async function texture(source) {
+  const image = new Image();
+  image.src = typeof source === 'string' ? source : URL.createObjectURL(source);
+  await image.decode();
+  const map = new THREE.Texture(image);
+  map.needsUpdate = true;
+  return map;
+}
+
+export async function createLab(sections, page, onProgress) {
+  const canvas = document.getElementById('lab');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: light, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.9;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#050506');
+  const camera = new THREE.PerspectiveCamera(60, 1, .08, 400);
+
+  const files = await download((part) => onProgress(part * .94));
+  const [gltf, roomMap, tableMap, books] = await Promise.all([
+    files.model.arrayBuffer().then((data) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '')),
+    texture(files.room), texture(files.table), files.books.text().then(JSON.parse),
+  ]);
+  const root = gltf.scene;
+  scene.add(root);
+  root.updateMatrixWorld(true);
+  const get = (name) => root.getObjectByName(name);
+  const table = get('round_table'), globe = get('globe_spin'), photos = get('hologram_photos');
+  root.traverse((o) => { if (o.isLight) o.visible = false; });    // their light is in the bake
+
+  applyRoomLight(root, { roomMap, tableMap, books });
+  captureReflections(renderer, scene, [table, get('hologram_globe'), photos]);
+  scene.environmentIntensity = 1;
+
+  /* Holograms: light added on top of the room, never blocking it */
+  const holograms = [];
+  // Without the bloom pass (phones) the globe looks thin and the photos too bright.
+  const boost = (group) => (!light ? 1 : group.parent === photos ? .6 : 2);
+  for (const group of [get('hologram_globe'), ...photos.children]) {
+    const own = new Map();                     // each photo fades on its own
+    group.traverse((mesh) => {
+      if (!mesh.material?.transparent) return;
+      if (!own.has(mesh.material)) {
+        const material = mesh.material.clone();
+        material.depthWrite = false;
+        material.blending = THREE.AdditiveBlending;
+        own.set(mesh.material, material);
+        holograms.push({ material, opacity: material.opacity * boost(group), photo: group.parent === photos ? group : null });
+      }
+      mesh.material = own.get(mesh.material);
+    });
+  }
+
+  /* Exhibition screen */
+  let screen;
+  get('screen_surface').traverse((mesh) => { if (mesh.isMesh) screen = mesh.material; });
+  const idle = screen.emissiveMap;
+  const glow = screen.emissiveIntensity * .8;
+  const pictures = new Map();
+  const loadPicture = (index) => {
+    const url = sections[index]?.screen;
+    if (!url) return Promise.resolve(idle);
+    if (!pictures.has(url)) {
+      pictures.set(url, texture(url).then((map) => {
+        map.flipY = false;
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 8;
+        renderer.initTexture(map);
+        return map;
+      }).catch(() => idle));
+    }
+    return pictures.get(url);
+  };
+  const spillColor = new THREE.Color();
+  const show = async (index) => {
+    const map = await loadPicture(index);
+    if (index !== active) return;
+    const section = sections[index];
+    spillColor.set(section?.screen ? section.light : '#30343c').multiplyScalar(section?.screen ? 5 : 1.5);
+    const swap = () => { screen.emissiveMap = map; };
+    if (still) { swap(); screen.emissiveIntensity = glow; spill.value.copy(spillColor); draw(); return; }
+    gsap.timeline({ overwrite: true, onUpdate: wake })
+      .to(screen, { emissiveIntensity: 0, duration: .28, ease: 'power2.in', overwrite: true })
+      .add(swap)
+      .to(screen, { emissiveIntensity: glow, duration: .7, ease: 'power2.out' })
+      .to(spill.value, { r: spillColor.r, g: spillColor.g, b: spillColor.b, duration: .7, overwrite: true }, '<');
+  };
+
+  /* Table menu: panel n sits at -90 + 72n degrees; n = 0 is 기획자 이야기 */
+  const panels = [];
+  sections.forEach((section, index) => {
+    get(`table_panel_0${index + 1}`).traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      mesh.material.emissiveMap.anisotropy = 8;
+      panels.push({ mesh, index, base: mesh.material.emissiveIntensity, level: 1 });
+    });
+  });
+
+  /* Sizes and effects */
+  let composer = null, bloom = null, ratio = Math.min(devicePixelRatio, light ? 1.6 : 1.75);
+  if (!light) {
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+    bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .16, .5, .95);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+  }
+  const view = { w: 1, h: 1, right: 0, up: 0 };
+  function resize() {
+    view.w = canvas.clientWidth;
+    view.h = canvas.clientHeight;
+    const narrow = view.w <= 820;
+    view.right = narrow ? 0 : .16;             // leave the panel's side of the frame calm
+    view.up = narrow ? .2 : 0;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(view.w, view.h, false);
+    if (composer) { composer.setPixelRatio(ratio); composer.setSize(view.w, view.h); }
+    if (still) draw();
+  }
+
+  /* Scroll */
+  const steps = poses(small.matches);
+  small.addEventListener('change', () => location.reload());
+  const pose = { ...steps[0] };
+  const pointer = { x: 0, y: 0, px: 0, py: 0 };
+  let active = -1, hover = -1, last = 0, time = 0;
+
+  function place() {
+    const angle = degToRad(pose.angle);
+    const aspect = view.w / view.h;
+    // Narrow screens see less to the sides, so widen the lens and step back a little.
+    const tall = THREE.MathUtils.clamp((1.5 - aspect) / 1.05, 0, 1);
+    const radius = Math.min(pose.radius + tall * .5, 5.75);
+    const sway = still ? 0 : 1;
+    const a = angle + pointer.px * .035 * sway;
+    camera.position.set(Math.cos(a) * radius, pose.height - pointer.py * .12 * sway, -Math.sin(a) * radius);
+    camera.lookAt(pose.x, pose.y, pose.z);
+    camera.fov = Math.min(pose.fov + tall * 20, 86);
+    camera.aspect = aspect;
+    camera.setViewOffset(view.w, view.h, -view.right * view.w, view.up * view.h, view.w, view.h);
+    table.rotation.y = angle - degToRad(-90 + 72 * pose.turn);
+  }
+
+  const spotAt = new THREE.Vector3();
+  function paint(delta) {
+    const breathe = still ? 1 : 1 + Math.sin(time * 1.7) * .035 + (Math.sin(time * 23) * Math.sin(time * 5.3) > .93 ? -.16 : 0);
+    for (const h of holograms) {
+      // A photo that drifts right in front of the camera thins out.
+      const near = h.photo ? THREE.MathUtils.smoothstep(h.photo.getWorldPosition(spotAt).distanceTo(camera.position), 1.4, 3.2) : 1;
+      h.material.opacity = h.opacity * breathe * near;
+    }
+    for (const p of panels) {
+      const goal = p.index === hover ? 1.7 : p.index === active ? 1.1 : .75;
+      p.level = still ? goal : damp(p.level, goal, 6, delta);
+      p.mesh.material.emissiveIntensity = p.base * p.level;
+    }
+    if (!still) {
+      globe.rotation.y += delta * .09;
+      photos.children.forEach((photo, i) => { photo.position.y = photo.userData.y + Math.sin(time * .5 + i * 1.7) * .025; });
+    }
+  }
+  photos.children.forEach((photo) => { photo.userData.y = photo.position.y; });
+
+  function draw(delta = 0) {
+    place();
+    paint(delta);
+    if (composer) composer.render(delta); else renderer.render(scene, camera);
+  }
+
+  const setActive = (index) => {
+    if (index === active) return;
+    active = index;
+    page.setActive(index);
+    show(index);
+    loadPicture(index + 1);
+  };
+
+  let timeline = null;
+  if (still) {
+    // Reduced motion: one fixed view per section, cross-faded.
+    page.blocks.forEach((block, i) => ScrollTrigger.create({
+      trigger: block, start: 'top 50%', end: 'bottom 50%',
+      onToggle: ({ isActive }) => {
+        if (!isActive) return;
+        canvas.classList.add('swap');
+        setTimeout(() => { Object.assign(pose, steps[i * 2]); setActive(i - 1); draw(); canvas.classList.remove('swap'); }, 350);
+      },
+    }));
+  } else {
+    // Section heights in screens (style.css): the first and last hold for half a
+    // screen, the others for 1.2, and every walk between two stops takes one.
+    timeline = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+    steps.forEach((step, i) => {
+      const lift = i % 2 === 1;
+      if (i > 0) timeline.to(pose, { ...step, duration: .5, ease: lift ? 'sine.in' : 'sine.out' });
+      if (lift) return;
+      const edge = i === 0 || i === steps.length - 1;
+      timeline.to(pose, { angle: step.angle - (edge ? 0 : 1.5), duration: edge ? .5 : 1.2 });
+    });
+    ScrollTrigger.create({
+      animation: timeline, trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: light ? 1.1 : .9,
+    });
+    page.blocks.forEach((block, i) => {
+      const box = block.querySelector('.panel');
+      if (i > 0) gsap.fromTo(box, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', immediateRender: true, scrollTrigger: { trigger: block, start: 'top 45%', end: 'top 5%', scrub: true } });
+      if (i < page.blocks.length - 1) gsap.fromTo(box, { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: block, start: 'bottom 95%', end: 'bottom 60%', scrub: true } });
+    });
+    page.blocks.forEach((block, i) => ScrollTrigger.create({
+      trigger: block, start: 'top 50%', end: 'bottom 50%', onToggle: ({ isActive }) => { if (isActive) setActive(i - 1); },
+    }));
+  }
+
+  /* Pointer: small parallax, and the table's screens are buttons */
+  const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+  const panelAt = (event) => {
+    if (page.sheet.open || event.target.closest('a, button, dialog')) return -1;
+    spot.set(event.clientX / view.w * 2 - 1, 1 - event.clientY / view.h * 2);
+    ray.setFromCamera(spot, camera);
+    const hit = ray.intersectObject(table, true)[0];
+    return hit ? panels.find((p) => p.mesh === hit.object)?.index ?? -1 : -1;
+  };
+  addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    pointer.x = event.clientX / view.w * 2 - 1;
+    pointer.y = event.clientY / view.h * 2 - 1;
+    hover = panelAt(event);
+    document.body.style.cursor = hover >= 0 ? 'pointer' : '';
+    if (still) draw();
+  });
+  const goTo = (index) => {
+    const block = page.blocks[index + 1];
+    const top = block ? block.offsetTop + 2 : 0;
+    scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
+  };
+  addEventListener('click', (event) => {
+    const index = panelAt(event);
+    if (index < 0) return;
+    if (index === active && sections[index].sheet) page.openSheet(index); else goTo(index);
+  });
+  document.querySelectorAll('header a').forEach((link, i) => link.addEventListener('click', (event) => {
+    event.preventDefault();
+    goTo(i - 1);
+  }));
+
+  /* Loop: stops when hidden or covered by the sheet, and sharpens or softens to stay smooth */
+  let slow = 0, frames = 0;
+  function wake() { if (still) draw(); }
+  function frame(now) {
+    if (document.hidden || page.sheet.open || lab.paused) { last = 0; return; }
+    const gap = last ? (now - last) / 1000 : 0;
+    const delta = Math.min(gap, .05);
+    last = now;
+    time += delta;
+    pointer.px = damp(pointer.px, pointer.x, 3, delta);
+    pointer.py = damp(pointer.py, pointer.y, 3, delta);
+    draw(delta);
+    if (gap > 0 && gap < .15) { frames++; slow += gap; }
+    if (frames === 45) {
+      if (slow / frames > .024 && ratio > .8) { ratio = Math.max(ratio * .82, .8); resize(); }
+      frames = slow = 0;
+    }
+  }
+  const lab = { renderer, scene, camera, pose, steps, draw, timeline, paused: false, setActive, resize, step: (t) => { time += t; } };
+
+  addEventListener('resize', resize);
+  resize();
+  setActive(-1);
+  onProgress(.97);
+  await renderer.compileAsync(scene, camera);
+  draw();
+  onProgress(1);
+  if (!still) renderer.setAnimationLoop(frame);
+  return lab;
+}
