@@ -9,14 +9,13 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 from common import MeshBuilder, ball, empty, material, ring
-from round_table import HEIGHT as TABLE, lathe
+from round_table import WELL, WELL_FLOOR
 
-RADIUS, CENTRE = 1.0, 2.36
+RADIUS, CENTRE = 1.36, 2.78
 LEAN = math.radians(23.4)               # towards the front
 POINTS = 20000                          # spread evenly over the whole sphere
 BUSAN = (35.18, 129.08)
 FRONT_LONGITUDE = 129.08                # faces the front at rest
-GROW = 2.2                              # the projector, against its first drawing
 LIGHT = "#bfe0ff"                       # the cool white shared by all holograms
 
 
@@ -59,16 +58,16 @@ def dots():
         lon = math.degrees(k * golden) % 360 - 180
         near_busan = on_sphere(lat, lon).angle(on_sphere(*BUSAN)) < .03
         if lat > -62 and is_land(lat, lon) and not near_busan:
-            dot(mesh, lat, lon, .0062, near)
-            dot(mesh, lat, lon, .0062, far, inward=True, corners=4)
-    dot(mesh, *BUSAN, .021, red)
+            dot(mesh, lat, lon, .0084, near)
+            dot(mesh, lat, lon, .0084, far, inward=True, corners=4)
+    dot(mesh, *BUSAN, .028, red)
     return mesh
 
 
 def grid():
     """Hairline meridians and parallels, every 30 degrees."""
     line = material("holo_line", LIGHT, .5, glow=.8, alpha=.28, two_sided=True)
-    mesh, half = MeshBuilder(), .0019
+    mesh, half = MeshBuilder(), .0024
     for lon in range(0, 360, 30):
         sideways = on_sphere(0, lon + 90) * half
         path = [on_sphere(lat, lon, RADIUS) for lat in range(-90, 91, 3)]
@@ -101,20 +100,16 @@ def halo():
 
 
 def projector():
-    """A machined puck on the table: stepped metal, dark lens, rings of light."""
-    metal = material("table_metal", "#a39a8e", .28, .95)
+    """The dark lens in the table's well, with rings of light."""
     lens = material("globe_glass", "#0d0c0e", .08, .3)
     glow = material("holo_dot", LIGHT, .5, glow=1.6)
-    mesh = MeshBuilder()
-    profile = [(.180, 0), (.180, .008), (.177, .011), (.166, .011), (.166, .014), (.164, .024),
-               (.160, .027), (.132, .027), (.130, .025)]
-    loops = lathe(mesh, [(r * GROW, TABLE + z) for r, z in profile], lambda _: metal, sides=96)
-    mesh.face(loops[-1], lens, Vector((0, 0, 99)))
-    for low, high in ((.118, .125), (.080, .082), (.040, .042)):
-        inner, outer = (ring(r * GROW, TABLE + .026, 96) for r in (low, high))
+    mesh, up = MeshBuilder(), Vector((0, 0, 99))
+    mesh.face(ring(WELL, WELL_FLOOR, 96), lens, up)
+    for low, high in ((1.04, 1.06), (.70, .706), (.36, .366), (.05, .07)):
+        inner, outer = (ring(r, WELL_FLOOR + .002, 96) for r in (low, high))
         for i in range(96):
             j = (i + 1) % 96
-            mesh.face([inner[i], inner[j], outer[j], outer[i]], glow, Vector((0, 0, 99)))
+            mesh.face([inner[i], inner[j], outer[j], outer[i]], glow, up)
     return mesh
 
 
@@ -123,7 +118,7 @@ def beam():
     light = material("holo_beam", LIGHT, .5, glow=1.0, texture="holo_beam.png", fade=True,
                      two_sided=True)
     mesh, sides = MeshBuilder(), 96
-    low, high = ring(.122 * GROW, TABLE + .024, sides), ring(RADIUS * .72, CENTRE - RADIUS * .7, sides)
+    low, high = ring(1.05, WELL_FLOOR + .004, sides), ring(RADIUS * .72, CENTRE - RADIUS * .7, sides)
     for i in range(sides):
         j = (i + 1) % sides
         mesh.face([low[i], low[j], high[j], high[i]], light,
@@ -133,7 +128,7 @@ def beam():
 
 def build():
     globe = empty("hologram_globe")
-    projector().build("holo_projector", globe, smooth=35)
+    projector().build("holo_projector", globe)
     beam().build("holo_beam", globe)
     ticks = halo().build("holo_ring", globe)
     ticks.location.z = CENTRE

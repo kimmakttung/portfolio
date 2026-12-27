@@ -117,7 +117,7 @@ def hologram_light():
         pixels[..., :3], pixels[..., 3] = colour, np.asarray(alpha)[:, None] * 255
         Image.fromarray(pixels.astype("uint8"), "RGBA").save(OUT / name)
     up = np.linspace(1, 0, 256)     # first row is the top of the beam
-    strip("holo_beam.png", .13 * (1 - up) ** 1.8)
+    strip("holo_beam.png", .10 * (1 - up) ** 1.6)
     strip("holo_scan.png", np.where(np.arange(512) % 8 < 2, .13, .015))
 
 

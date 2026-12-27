@@ -61,7 +61,7 @@ def rug():
     wool = material("rug_wool", "#3b3633", 1)
     red = material("rug_red_line", "#8e1a22", .9)
     mesh, top = MeshBuilder(), .018
-    edge = TABLE_DIAMETER / 2 + 1.15
+    edge = TABLE_DIAMETER / 2 + .85
     loops = [ring(edge, 0, SIDES), ring(edge, top, SIDES), ring(edge - .13, top, SIDES),
              ring(edge - .16, top, SIDES)]
     mesh.face(loops[3], wool, UP * 99)

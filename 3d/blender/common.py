@@ -1,7 +1,7 @@
 """Shared helpers for the conect labo low-poly models (Blender 5.3, bpy).
 
 Units are metres. The origin is the floor point under the centre of the round
-table (3.2 m across). In Blender -Y is the front, -X the bookshelf wall and
+table (4.4 m across). In Blender -Y is the front, -X the bookshelf wall and
 +X the exhibition-screen wall; the GLB export turns Z-up into Y-up.
 """
 import math
@@ -10,7 +10,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-TABLE_DIAMETER = 3.2
+TABLE_DIAMETER = 4.4
 TEXTURES = Path(__file__).resolve().parents[1] / "textures"
 
 
