@@ -126,12 +126,13 @@ VASES = ([(.05, 0), (.075, .05), (.08, .12), (.05, .19), (.025, .23), (.032, .27
          [(.045, 0), (.05, .16), (.045, .24), (.028, .27), (.028, .30)])
 
 
-def vase(mesh, along, floor, shape, mat):
-    centre, start = at(DEPTH * .5, along, floor), len(mesh.verts)
+def vase(mesh, where, shape, mat):
+    """Stand a vase with its foot centred on the point `where`."""
+    start = len(mesh.verts)
     loops = lathe(mesh, VASES[shape], lambda _: mat, sides=16)
     mesh.face(loops[-1], material("shadow_gap", "#080707", .9), Z * 99)
     for k in range(start, len(mesh.verts)):
-        mesh.verts[k] = mesh.verts[k] + centre
+        mesh.verts[k] = mesh.verts[k] + where
 
 
 def fill(shelf):
@@ -147,7 +148,7 @@ def fill(shelf):
                 library.upright(low, high, floor)
             elif layout == 1:
                 library.upright(low, low + .58, floor)
-                vase(objects, high - .2, floor, pick.randrange(3), pick.choice(clay))
+                vase(objects, at(DEPTH * .5, high - .2, floor), pick.randrange(3), pick.choice(clay))
             elif layout == 2:
                 library.upright(low + .44, high, floor)
                 library.stack(low + .05, floor)
@@ -156,7 +157,7 @@ def fill(shelf):
                 library.upright(high - .34, high, floor)
             else:
                 top = library.stack(low + .10, floor)
-                vase(objects, low + .25, top, 1, clay[1])
+                vase(objects, at(DEPTH * .5, low + .25, top), 1, clay[1])
                 library.upright(high - .42, high, floor)
     objects.build("shelf_objects", shelf)
     return library.count

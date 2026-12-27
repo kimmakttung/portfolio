@@ -4,7 +4,7 @@
 """
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "textures"
 rng = np.random.default_rng(7)
@@ -77,6 +77,18 @@ def night_sky():
     save("night_sky.jpg", pixels)
 
 
+def screen_idle():
+    """What the exhibition screen shows until a case image replaces it."""
+    width, height, big = 1024, 576, 2
+    image = Image.new("RGB", (width * big, height * big), (13, 12, 13))
+    draw = ImageDraw.Draw(image)
+    x, y, r = width * big // 2, height * big // 2, 176 * big
+    draw.ellipse((x - r, y - r, x + r, y + r), outline=(196, 158, 116), width=2 * big)
+    draw.ellipse((x + r - 5 * big, y - 5 * big, x + r + 5 * big, y + 5 * big), fill=(206, 34, 44))
+    draw.text((x, y), "conect labo", (236, 226, 212), ImageFont.truetype("DejaVuSerif.ttf", 42 * big), "mm")
+    image.resize((width, height), Image.LANCZOS).save(OUT / "screen_idle.jpg", quality=92)
+
+
 OUT.mkdir(exist_ok=True)
 wood("smoked_oak.jpg", (30, 21, 16), (74, 52, 39))
 black_marble("marble_wall.jpg")
@@ -84,3 +96,4 @@ black_marble("marble_floor.jpg", slabs=4)
 night_facade()
 night_sky()
 wood("dark_walnut.jpg", (20, 13, 10), (60, 40, 30), .15)
+screen_idle()
