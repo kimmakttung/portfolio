@@ -1,12 +1,30 @@
-"""lab_room: the floor, walls and ceiling that everything else stands in."""
+"""lab_room: a high-rise penthouse that is both a research room and a home.
+
+Restrained palette: smoked oak, black marble, bronze, glass, and one red line.
+The back of the octagon is glass and looks out over the city at night.
+"""
 import math
+import random
 from mathutils import Vector
 from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 
-HALF_WIDTH, HALF_DEPTH, HEIGHT = 5.0, 4.5, 4.0
+HALF_WIDTH, HALF_DEPTH, HEIGHT = 5.0, 4.5, 3.8
 CORNER = 1.6                    # how far each corner is cut off
-SIDES = 24
-OCULUS, OCULUS_DEPTH = 1.9, .4  # round recess in the ceiling, above the table
+SIDES = 48
+OCULUS, OCULUS_DEPTH = 1.9, .3  # round recess in the ceiling, above the table
+COVE = .22                      # lit gap between the ceiling panel and the walls
+UP = Vector((0, 0, 1))
+# Walls run counter-clockwise from the right-hand one.
+RIGHT, BACK_RIGHT, BACK, BACK_LEFT, LEFT, FRONT_LEFT, FRONT, FRONT_RIGHT = range(8)
+GLASS = (BACK_RIGHT, BACK, BACK_LEFT)
+
+
+def oak():
+    return material("smoked_oak", "#3a2a20", .55, texture="smoked_oak.jpg", metres=2.4)
+
+
+def bronze():
+    return material("dark_bronze", "#4a3a2c", .35, .9)
 
 
 def outline(z, inset=0.0):
@@ -24,113 +42,223 @@ def to_outline(point, inset=0.0):
     return Vector((point.x * scale, point.y * scale, point.z))
 
 
+def side(i):
+    """Start, direction along, direction inwards and length of wall i."""
+    a, b = outline(0)[i], outline(0)[(i + 1) % 8]
+    along = (b - a).normalized()
+    return a, along, Vector((-along.y, along.x, 0)), (b - a).length
+
+
 def floor():
-    stone = [material("floor_stone_a", "#10182e", .38),
-             material("floor_stone_b", "#17223f", .45)]
-    brass = material("brass_trim", "#a9793f", .35, .9)
-    mesh, up = MeshBuilder(), Vector((0, 0, 99))
-    inlay = TABLE_DIAMETER / 2 + .45
-    radii = [inlay - .03, inlay, 2.3, 3.4]
-    rings = [ring(r, 0, SIDES) for r in radii]
-    mesh.face(rings[0], stone[0], up)
-    # The wall corners join the last band so the floor meets the walls exactly.
-    for band in range(3):
-        for i in range(SIDES):
-            j = (i + 1) % SIDES
-            mat = brass if band == 0 else stone[(i // 2 + band) % 2]
-            mesh.face([rings[band][i], rings[band][j],
-                       rings[band + 1][j], rings[band + 1][i]], mat, up)
-    fill_to_walls(mesh, rings[3], lambda i: stone[(i // 2 + 1) % 2], up)
+    marble = material("marble_floor", "#141314", .16, texture="marble_floor.jpg", metres=4.8)
+    mesh = MeshBuilder()
+    mesh.face(outline(0), marble, UP * 99)
     return mesh
 
 
-def fill_to_walls(mesh, inner, mat_for, toward):
-    corners = outline(inner[0].z)
-    for i, a in enumerate(inner):
-        b = inner[(i + 1) % len(inner)]
-        between = [c for c in corners
-                   if a.xy.angle_signed(c.xy) < -1e-6 and c.xy.angle_signed(b.xy) < -1e-6
-                   and a.xy.angle(c.xy) < 1]
-        mesh.face([a, to_outline(a), *between, to_outline(b), b], mat_for(i), toward)
+def rug():
+    """Marks the round table's place and carries the single red line."""
+    wool = material("rug_wool", "#3b3633", 1)
+    red = material("rug_red_line", "#8e1a22", .9)
+    mesh, top = MeshBuilder(), .018
+    edge = TABLE_DIAMETER / 2 + .95
+    loops = [ring(edge, 0, SIDES), ring(edge, top, SIDES), ring(edge - .10, top, SIDES),
+             ring(edge - .125, top, SIDES)]
+    mesh.face(loops[3], wool, UP * 99)
+    for i in range(SIDES):
+        j = (i + 1) % SIDES
+        for band, mat in enumerate((wool, wool, red)):
+            quad = [loops[band][i], loops[band][j], loops[band + 1][j], loops[band + 1][i]]
+            mesh.face(quad, mat, quad[0] * 3 if band == 0 else UP * 99)
+    return mesh
 
 
 def walls():
-    wall = material("wall_navy", "#0f1938", .85)
-    panel = material("wall_panel", "#15224a", .75)
-    base = material("wall_base", "#090d1a", .6)
-    mesh = MeshBuilder()
-    low, high = outline(0), outline(HEIGHT)
+    """Tall flush panels with shadow gaps; the right wall is one marble slab."""
+    gap = material("shadow_gap", "#080707", .9)
+    marble = material("marble_wall", "#141314", .22, texture="marble_wall.jpg", metres=4.2)
+    mesh, inside = MeshBuilder(), UP * HEIGHT / 2
     for i in range(8):
-        j = (i + 1) % 8
-        a, b, up = low[i], low[j], Vector((0, 0, 1))
-        inside = Vector((0, 0, HEIGHT / 2))
-        mesh.face([a, b, high[j], high[i]], wall, inside)
-        along = (b - a).normalized()
-        inward = Vector((-along.y, along.x, 0))
-        length = (b - a).length
-        mesh.box(a, along * length, inward * .06, up * .22, base)
-        mesh.box(a + up * (HEIGHT - .16), along * length, inward * .06, up * .16, base)
-        # Shallow bevelled panels, the low-poly stand-in for wall cladding.
-        count = max(2, round(length / 1.15))
+        if i in GLASS:
+            continue
+        a, along, inward, length = side(i)
+        mesh.face([a, a + along * length, a + along * length + UP * HEIGHT, a + UP * HEIGHT],
+                  gap, inside)
+        count = 3 if i == RIGHT else max(2, round(length / .95))
         step = length / count
         for k in range(count):
-            for bottom, top in ((.34, 2.62), (2.74, HEIGHT - .28)):
-                left, right = k * step + .06, (k + 1) * step - .06
-                outer = [a + along * s + up * h for s, h in
-                         ((left, bottom), (right, bottom), (right, top), (left, top))]
-                front = [a + along * s + up * h + inward * .05 for s, h in
-                         ((left + .07, bottom + .07), (right - .07, bottom + .07),
-                          (right - .07, top - .07), (left + .07, top - .07))]
-                mesh.face(front, panel, inside)
-                for m in range(4):
-                    n = (m + 1) % 4
-                    mesh.face([outer[m], outer[n], front[n], front[m]], panel, inside)
+            start = a + along * (k * step + .006) + UP * .10
+            mat, shift = (marble, (0, 0)) if i == RIGHT else (oak(), (k * .37, 0))
+            wide, tall = along * (step - .012), UP * (HEIGHT - .10)
+            back = [start, start + wide, start + wide + tall, start + tall]
+            front = [p + inward * .04 for p in back]
+            mesh.face(front, mat, inside, shift)
+            for m in range(4):      # edges only: no back, so the room stays open from outside
+                n = (m + 1) % 4
+                middle = start + (wide + tall) / 2
+                mesh.face([back[m], back[n], front[n], front[m]], mat,
+                          middle + (back[m] + back[n] - middle * 2) * 9, shift)
+    return mesh
+
+
+def windows():
+    """Floor-to-ceiling glazing: slim bronze frames, no horizontal bars."""
+    mesh = MeshBuilder()
+    for i in GLASS:
+        a, along, inward, length = side(i)
+        panes = 4 if i == BACK else 1
+        for k in range(panes + 1):
+            thick = .05 if 0 < k < panes else .08
+            mesh.box(a + along * (k * length / panes - thick / 2) - inward * .06,
+                     along * thick, inward * .12, UP * HEIGHT, bronze())
+        mesh.box(a - inward * .06, along * length, inward * .12, UP * .05, bronze())
+        mesh.box(a - inward * .06 + UP * (HEIGHT - .30), along * length, inward * .12,
+                 UP * .30, bronze())
+    return mesh
+
+
+def window_glass():
+    glass = material("window_glass", "#0b0d12", .04, alpha=.10)
+    mesh = MeshBuilder()
+    for i in GLASS:
+        a, along, _, length = side(i)
+        b = a + along * length
+        mesh.face([a, b, b + UP * HEIGHT, a + UP * HEIGHT], glass, UP * HEIGHT / 2)
+    return mesh
+
+
+def curtains():
+    """Gathered linen at both ends of the glazing."""
+    linen = material("curtain_linen", "#6a6058", .95, two_sided=True)
+    mesh = MeshBuilder()
+    for i, from_end in ((BACK_RIGHT, False), (BACK_LEFT, True)):
+        a, along, inward, length = side(i)
+        folds, width = 14, .62
+        line = []
+        for k in range(folds + 1):
+            s = k * width / folds + .05
+            line.append(a + along * (length - s if from_end else s) +
+                        inward * (.14 + (.09 if k % 2 else 0)))
+        for p, q in zip(line, line[1:]):
+            mesh.face([p + UP * .02, q + UP * .02, q + UP * (HEIGHT - .12), p + UP * (HEIGHT - .12)],
+                      linen, UP * 2)
+    return mesh
+
+
+def window_bench():
+    """A low upholstered bench under the skyline, the homely note."""
+    leather = material("bench_leather", "#54382a", .6)
+    mesh = MeshBuilder()
+    a, along, inward, length = side(BACK)
+    start, run = a + along * .35 + inward * .22, length - .7
+    mesh.box(start + UP * .08, along * run, inward * .58, UP * .22, oak())
+    pads = 4
+    for k in range(pads):
+        mesh.box(start + along * (k * run / pads + .008) + UP * .30, along * (run / pads - .016),
+                 inward * .60, UP * .13, leather)
     return mesh
 
 
 def ceiling():
-    plain = material("ceiling_navy", "#0e1733", .9)
-    beam = material("ceiling_beam", "#090d1a", .7)
-    mesh, down = MeshBuilder(), Vector((0, 0, -99))
-    rim, top = ring(OCULUS, HEIGHT, SIDES), ring(OCULUS, HEIGHT + OCULUS_DEPTH, SIDES)
-    fill_to_walls(mesh, rim, lambda i: plain, down)
-    mesh.face(top, plain, down)
-    for i in range(SIDES):
-        j = (i + 1) % SIDES
-        mesh.face([rim[i], rim[j], top[j], top[i]], beam, Vector((0, 0, HEIGHT)))
+    plaster = material("ceiling_plaster", "#2b2725", .95)
+    slab = material("ceiling_slab", "#151312", .95)
+    mesh, down = MeshBuilder(), UP * -99
+    mesh.face(outline(HEIGHT), slab, down)
+    edge = outline(HEIGHT - .12, COVE)
+    rim = ring(OCULUS, HEIGHT - .12, SIDES)
+    # The panel's corners join the band so its edge follows the walls exactly.
+    for i, a in enumerate(rim):
+        b = rim[(i + 1) % SIDES]
+        between = [c for c in edge
+                   if a.xy.angle(c.xy) < .5 and a.xy.angle_signed(c.xy) < -1e-6
+                   and c.xy.angle_signed(b.xy) < -1e-6]
+        mesh.face([a, to_outline(a, COVE), *between, to_outline(b, COVE), b], plaster, down)
+        top = [p + UP * OCULUS_DEPTH for p in (a, b)]
+        mesh.face([a, b, top[1], top[0]], plaster, UP * HEIGHT)
     for i in range(8):
-        angle = math.tau * (i + .5) / 8
-        out = Vector((math.cos(angle), math.sin(angle), 0))
-        side = Vector((-out.y, out.x, 0)) * .09
-        start = out * (OCULUS + .12) + Vector((0, 0, HEIGHT - .14))
-        reach = to_outline(out).length - .02 - start.xy.length
-        mesh.box(start - side, out * reach, side * 2, Vector((0, 0, .14)), beam)
+        a, b = edge[i], edge[(i + 1) % 8]
+        mesh.face([a, b, b + UP * .12, a + UP * .12], plaster, (a + b) * 2)
+    mesh.face(ring(OCULUS, HEIGHT - .12 + OCULUS_DEPTH, SIDES), plaster, down)
+    return mesh
+
+
+def cove_light():
+    """Hidden warm strips: around the ceiling panel and along the wall base."""
+    glow = material("cove_light_glow", "#ffc48a", .5, glow=2.2)
+    mesh = MeshBuilder()
+    for i in range(8):
+        a, along, inward, length = side(i)
+        start = a + along * .1 + inward * (COVE + .03) + UP * (HEIGHT - .05)
+        mesh.box(start, along * (length - .2), inward * .03, UP * .03, glow)
+        if i not in GLASS:
+            mesh.box(a + along * .05 + inward * .012 + UP * .05, along * (length - .1),
+                     inward * .012, UP * .02, glow)
     return mesh
 
 
 def ring_light():
-    """The glowing strip on the rim of the ceiling recess."""
-    glow = material("ring_light_glow", "#ffbd7a", .5, glow=6)
+    """A hairline of light inside the round recess above the table."""
+    glow = material("ring_light_glow", "#ffd2a3", .5, glow=5)
     mesh = MeshBuilder()
-    loops = [ring(r, z, SIDES) for r, z in (
-        (OCULUS + .06, HEIGHT - .05), (OCULUS - .02, HEIGHT - .05),
-        (OCULUS - .02, HEIGHT + .01), (OCULUS + .06, HEIGHT + .01))]
+    low = HEIGHT - .12
+    loops = [ring(OCULUS - .002, low + .02, SIDES), ring(OCULUS - .02, low + .02, SIDES),
+             ring(OCULUS - .02, low + .045, SIDES), ring(OCULUS - .002, low + .045, SIDES)]
     for i in range(SIDES):
         j = (i + 1) % SIDES
-        core = (loops[0][i] + loops[0][j] + loops[2][i] + loops[2][j]) / 4
-        for m in range(3):
-            quad = [loops[m][i], loops[m][j], loops[m + 1][j], loops[m + 1][i]]
-            mesh.face(quad, glow, sum(quad, Vector()) / 2 - core)
-        m = 3
-        quad = [loops[3][i], loops[3][j], loops[0][j], loops[0][i]]
-        mesh.face(quad, glow, sum(quad, Vector()) / 2 - core)
+        for m, toward in ((0, UP * -99), (1, UP * low), (2, UP * 99)):
+            mesh.face([loops[m][i], loops[m][j], loops[m + 1][j], loops[m + 1][i]], glow, toward)
+    return mesh
+
+
+def city():
+    """Low-poly towers far below and around, seen only through the glazing."""
+    facade = material("city_facade", "#000000", 1, glow=1.0, texture="night_facade.jpg", metres=38)
+    roof = material("city_roof", "#0b0c10", 1)
+    beacon = material("city_beacon_red", "#ff2a2a", 1, glow=6)
+    pick, mesh = random.Random(11), MeshBuilder()
+    for distance, count, low, high in ((80, 10, -44, -22), (130, 22, -42, -12),
+                                       (190, 34, -32, 4), (250, 48, -24, 22)):
+        for k in range(count):
+            angle = math.radians(-15 + 210 * (k + pick.uniform(.2, .8)) / count)
+            far = distance * pick.uniform(.9, 1.15)
+            wide, deep = pick.uniform(11, 22), pick.uniform(11, 22)
+            turn = pick.uniform(-.3, .3)
+            x = Vector((math.cos(turn), math.sin(turn), 0)) * wide
+            y = Vector((-math.sin(turn), math.cos(turn), 0)) * deep
+            top = pick.uniform(low, high)
+            base = Vector((math.cos(angle) * far, math.sin(angle) * far, 0)) - (x + y) / 2
+            corners = [base, base + x, base + x + y, base + y]
+            shift = (pick.uniform(0, 38), pick.uniform(0, 38))
+            middle = base + (x + y) / 2
+            for m in range(4):
+                a, b = corners[m], corners[(m + 1) % 4]
+                out = (a + b) / 2 - middle
+                if out.dot((a + b) / 2) < 0:    # only sides that face the room
+                    mesh.face([a - UP * 90, b - UP * 90, b + UP * top, a + UP * top], facade,
+                              (a + b) / 2 + out * 9, shift)
+            mesh.face([c + UP * top for c in corners], roof, UP * 9999)
+            if top > 14:
+                mesh.box(middle + UP * top, (.5, 0, 0), (0, .5, 0), UP * 1.2, beacon)
+    return mesh
+
+
+def sky():
+    night = material("night_sky", "#000000", 1, glow=1.0, texture="night_sky.jpg")
+    mesh, steps, radius = MeshBuilder(), 24, 320
+    for k in range(steps):
+        a, b = (Vector((math.cos(t), math.sin(t), 0)) * radius for t in
+                (math.radians(-25 + 230 * n / steps) for n in (k, k + 1)))
+        mesh.face([a - UP * 90, b - UP * 90, b + UP * 160, a + UP * 160], night, Vector((0, 0, 0)),
+                  uvs=[(0, .002), (1, .002), (1, .998), (0, .998)])
     return mesh
 
 
 def build():
     room = empty("lab_room")
-    floor().build("lab_floor", room)
-    walls().build("lab_walls", room)
-    ceiling().build("lab_ceiling", room)
-    ring_light().build("ceiling_ring_light", room)
+    for name, make in (
+            ("lab_floor", floor), ("lab_rug", rug), ("lab_walls", walls), ("lab_ceiling", ceiling),
+            ("lab_windows", windows), ("window_glass", window_glass), ("curtains", curtains),
+            ("window_bench", window_bench), ("cove_light", cove_light),
+            ("ceiling_ring_light", ring_light), ("city_skyline", city), ("night_sky", sky)):
+        make().build(name, room)
     return room

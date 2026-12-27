@@ -15,15 +15,16 @@ import lab_room
 
 MODELS = [lab_room]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
-    "lab_room": {"front": ((0, -4.2, 1.7), (0, 4, 1.75), 17),
-                 "angle": ((10.5, -12.5, 10), (0, 0, 1.2), 34)},
+    "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
+                 "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
 }
 
 
 def export():
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "blender/lab.blend"), compress=True)
     bpy.ops.export_scene.gltf(filepath=str(ROOT / "models/lab.glb"),
-                              export_format="GLB", export_yup=True)
+                              export_format="GLB", export_yup=True,
+                              export_image_format="AUTO", export_extras=False)
 
 
 def see_through_backs():
@@ -40,35 +41,37 @@ def see_through_backs():
         tree.links.new(mix.outputs[0], surface)
 
 
-def light(position, power, color, radius):
+def light(position, power, color, radius, reflected=True):
     data = bpy.data.lights.new("preview_light", "POINT")
     data.energy, data.color, data.shadow_soft_size = power, color, radius
     obj = bpy.data.objects.new("preview_light", data)
     obj.location = position
+    obj.visible_glossy = reflected
     bpy.context.collection.objects.link(obj)
 
 
 def preview(name):
     scene = bpy.context.scene
     see_through_backs()
-    light((0, 0, 3.3), 230, (1, .84, .68), .5)
-    for x in (-3.6, 3.6):
-        light((x, 1.5, 2.6), 70, (1, .72, .48), .3)
-    light((0, -2.5, 2.2), 150, (.5, .65, 1), 1.2)
+    light((0, 0, 3.0), 260, (1, .86, .72), .5, reflected=False)
+    for x in (-3.4, 3.4):
+        light((x, -.6, 2.9), 130, (1, .8, .62), .4, reflected=False)
     world = bpy.data.worlds.new("preview_world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (.012, .015, .025, 1)
+    world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)
     scene.world = world
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 32
     scene.cycles.use_denoising = True
-    scene.view_settings.exposure = .6
+    scene.view_settings.exposure = 1.0
     scene.render.resolution_x, scene.render.resolution_y = 1600, 900
     scene.render.resolution_percentage = int(os.environ.get("PREVIEW_PERCENT", 100))
     camera = bpy.data.objects.new("preview_camera", bpy.data.cameras.new("preview_camera"))
     bpy.context.collection.objects.link(camera)
     scene.camera = camera
     for shot, (position, target, lens) in SHOTS[name].items():
+        for outside in ("city_skyline", "night_sky"):   # would hide the room from above
+            bpy.data.objects[outside].hide_render = shot == "angle"
         camera.location = position
         camera.rotation_euler = (Vector(target) - Vector(position)).to_track_quat("-Z", "Y").to_euler()
         camera.data.lens = lens
