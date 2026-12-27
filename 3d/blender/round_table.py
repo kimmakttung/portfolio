@@ -29,36 +29,34 @@ def fluted(radius, z, sides):
             for i, p in enumerate(ring(radius, z, sides))]
 
 
-def walnut():
-    return material("table_walnut", "#2a1d17", .3, texture="dark_walnut.jpg", metres=.95)
-
-
 def table_top():
-    """A thin-edged walnut disc with one bronze hairline near the rim."""
-    bronze = material("bronze_inlay", "#c08a52", .3, .8)
+    """A polished black marble disc held in a slim metal rim."""
+    marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=1.7)
     mesh, r = MeshBuilder(), TABLE_DIAMETER / 2
-    profile = [(r - .16, HEIGHT - .055), (r - .01, HEIGHT - .022), (r, HEIGHT - .016),
-               (r, HEIGHT - .004), (r - .004, HEIGHT), (r - .07, HEIGHT), (r - .078, HEIGHT)]
-    loops = lathe(mesh, profile, lambda band: bronze if band == 5 else walnut())
-    mesh.face(loops[-1], walnut(), UP * 99)
-    mesh.face(loops[0], walnut(), UP * -99)
+    profile = [(r - .16, HEIGHT - .055), (r - .01, HEIGHT - .024), (r, HEIGHT - .018),
+               (r, HEIGHT - .002), (r - .002, HEIGHT), (r - .010, HEIGHT)]
+    loops = lathe(mesh, profile, lambda _: metal())
+    mesh.face(loops[-1], marble, UP * 99, shift=(.85, .85))
+    mesh.face(loops[0], metal(), UP * -99)
     return mesh
 
 
+def metal():
+    return material("table_metal", "#a39a8e", .28, .95)
+
+
 def table_base():
-    """One waisted, fluted pedestal instead of four legs, on a bronze plate."""
-    bronze = material("dark_bronze", "#4a3a2c", .35, .9)
-    mesh = MeshBuilder()
-    foot = RUG_TOP + .022
-    plate = lathe(mesh, [(.40, RUG_TOP), (.40, foot - .004), (.396, foot)], lambda _: bronze)
-    mesh.face(plate[-1], bronze, UP * 99)
+    """One waisted, fluted metal pedestal instead of four legs."""
+    mesh, foot = MeshBuilder(), RUG_TOP + .022
+    plate = lathe(mesh, [(.40, RUG_TOP), (.40, foot - .004), (.396, foot)], lambda _: metal())
+    mesh.face(plate[-1], metal(), UP * 99)
     steps, top = 8, HEIGHT - .05
     profile = []
     for k in range(steps + 1):
         t = k / steps
         waist = .225 + .13 * abs(2 * t - .9) ** 2.2
         profile.append((waist, foot + (top - foot) * t))
-    lathe(mesh, profile, lambda _: walnut(), fluted)
+    lathe(mesh, profile, lambda _: metal(), fluted)
     return mesh
 
 

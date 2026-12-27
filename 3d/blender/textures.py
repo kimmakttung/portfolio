@@ -34,7 +34,7 @@ def wood(name, dark, light, contrast=.2):
     save(name, blend(dark, light, .5 + grain * contrast))
 
 
-def black_marble(name, slabs=0):
+def black_marble(name, slabs=0, vein=.5):
     size = 1024
     y, x = np.mgrid[0:size, 0:size] / size
     warp = noise(size, size, 330, 330) * .9 + noise(size, size, 90, 90) * .22 + noise(size, size, 24, 24) * .05
@@ -45,7 +45,7 @@ def black_marble(name, slabs=0):
         fade = np.clip(noise(size, size, 240, 240) * .55 + .05, 0, 1)
         veins = veins + (np.exp(-np.abs(phase) / width) + np.exp(-np.abs(phase) / (width * 9)) * .16) * fade * strength
     pixels = blend((17, 16, 17), (30, 28, 28), .5 + noise(size, size, 120, 120) * .25)
-    pixels += (np.array((165, 155, 146)) - pixels) * np.clip(veins * .5, 0, 1)[..., None]
+    pixels += (np.array((165, 155, 146)) - pixels) * np.clip(veins * vein, 0, 1)[..., None]
     if slabs:
         for i in range(slabs):
             line = i * size // slabs
@@ -96,16 +96,29 @@ def placeholder_photos():
         width, height = (384, 512) if shape == "P" else (512, 384)
         tone = rng.uniform(.85, 1.1)
         x, y = np.meshgrid(np.arange(width), np.linspace(0, 1, height))
-        pixels = blend((74, 62, 56), (206, 184, 160), 1 - np.abs(y - .55) * 1.6)
+        pixels = blend((22, 34, 50), (128, 164, 196), 1 - np.abs(y - .55) * 1.6)
         cx, cy, r = width * rng.uniform(.3, .7), height * rng.uniform(.26, .4), 34
         disc = np.clip(r - np.hypot(x - cx, y * height - cy), 0, 1)[..., None]
-        sun = np.array((240, 226, 206))
+        sun = np.array((226, 240, 252))
         pixels = pixels * (1 - disc) + sun * disc
         for layer in range(4):
             line = .52 + layer * .12 + noise(1, width, 190, 1)[0] * .035 + noise(1, width, 26, 1)[0] * .005
-            pixels[y > line] = np.array((120, 104, 94)) * (1 - layer * .24)
+            pixels[y > line] = np.array((84, 116, 146)) * (1 - layer * .24)
         pixels += rng.normal(0, 3, (height, width, 1))
         save(f"photo_{number:02}.jpg", pixels * tone)
+
+
+def hologram_light():
+    """Transparent strips: the projector's beam and the photos' scan lines."""
+    colour = (191, 224, 255)
+
+    def strip(name, alpha):
+        pixels = np.zeros((len(alpha), 8, 4))
+        pixels[..., :3], pixels[..., 3] = colour, np.asarray(alpha)[:, None] * 255
+        Image.fromarray(pixels.astype("uint8"), "RGBA").save(OUT / name)
+    up = np.linspace(1, 0, 256)     # first row is the top of the beam
+    strip("holo_beam.png", .13 * (1 - up) ** 1.8)
+    strip("holo_scan.png", np.where(np.arange(512) % 8 < 2, .13, .015))
 
 
 OUT.mkdir(exist_ok=True)
@@ -114,6 +127,7 @@ black_marble("marble_wall.jpg")
 black_marble("marble_floor.jpg", slabs=4)
 night_facade()
 night_sky()
-wood("dark_walnut.jpg", (20, 13, 10), (60, 40, 30), .15)
 screen_idle()
 placeholder_photos()
+hologram_light()
+black_marble("marble_table.jpg", vein=1.3)

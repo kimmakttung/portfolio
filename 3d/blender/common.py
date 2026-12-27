@@ -27,8 +27,11 @@ def srgb(hex_color):
 
 
 def material(name, color, roughness=.8, metallic=0.0, glow=0.0,
-             texture=None, metres=1.0, alpha=1.0, two_sided=False):
-    """`texture` is a file in 3d/textures that repeats every `metres`."""
+             texture=None, metres=1.0, alpha=1.0, two_sided=False, fade=False):
+    """`texture` is a file in 3d/textures that repeats every `metres`.
+
+    `fade` also takes the transparency from the texture.
+    """
     mat = bpy.data.materials.get(name)
     if mat:
         return mat
@@ -49,6 +52,10 @@ def material(name, color, roughness=.8, metallic=0.0, glow=0.0,
         image.image = bpy.data.images.load(str(TEXTURES / texture), check_existing=True)
         target = "Emission Color" if glow else "Base Color"
         mat.node_tree.links.new(image.outputs["Color"], bsdf.inputs[target])
+        if fade:
+            mat.node_tree.links.new(image.outputs["Color"], bsdf.inputs["Base Color"])
+            mat.node_tree.links.new(image.outputs["Alpha"], bsdf.inputs["Alpha"])
+            mat.surface_render_method = "BLENDED"
     if alpha < 1:
         bsdf.inputs["Alpha"].default_value = alpha
         mat.surface_render_method = "BLENDED"
@@ -121,6 +128,16 @@ class MeshBuilder:
         bpy.context.collection.objects.link(obj)
         obj.parent = parent
         return obj
+
+
+def tube(mesh, radius, low, high, mat, sides=12):
+    """An upright capped cylinder around the origin."""
+    bottom, top = ring(radius, low, sides), ring(radius, high, sides)
+    for i in range(sides):
+        j = (i + 1) % sides
+        mesh.face([bottom[i], bottom[j], top[j], top[i]], mat, (bottom[i] + bottom[j]) * 99)
+    mesh.face(bottom, mat, Vector((0, 0, -99)))
+    mesh.face(top, mat, Vector((0, 0, 99)))
 
 
 def empty(name, parent=None):

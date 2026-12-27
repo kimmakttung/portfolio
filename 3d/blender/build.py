@@ -13,26 +13,24 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bookshelf
 import common
 import exhibition_screen
-import hanging_globe
+import hologram_globe
+import hologram_photos
 import lab_room
-import photo_frames
 import round_table
 
-MODELS = [lab_room, round_table, hanging_globe, bookshelf, exhibition_screen,
-          photo_frames]
+MODELS = [lab_room, round_table, bookshelf, exhibition_screen,
+          hologram_globe, hologram_photos]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
                  "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
     "round_table": {"front": ((0, -2.9, 1.25), (0, 0, .62), 30),
-                    "angle": ((1.9, -2.3, 1.75), (0, 0, .45), 32)},
-    "hanging_globe": {"front": ((0, -2.5, 1.75), (0, 0, 2.05), 36),
-                      "angle": ((1.9, -2.6, 1.35), (0, 0, 1.75), 24)},
+                    "angle": ((.75, -2.75, 1.85), (0, 0, .5), 30)},
     "bookshelf": {"front": ((-.9, 0, 1.75), (-5, 0, 1.75), 21),
                   "angle": ((-1.3, -3.3, 1.6), (-4.9, .7, 1.7), 22)},
     "exhibition_screen": {"front": ((.9, 0, 1.6), (5, 0, 1.6), 24),
                           "angle": ((1.0, -3.3, 1.6), (4.9, .5, 1.55), 22)},
-    "photo_frames": {"front": ((0, -4.0, 1.55), (0, 0, 2.2), 26),
-                     "angle": ((1.7, -3.6, 1.45), (0, 0, 2.15), 24)},
+    "holograms": {"front": ((0, -4.0, 1.55), (0, 0, 1.62), 27),
+                  "angle": ((-2.3, -3.2, 1.5), (0, 0, 1.55), 24)},
 }
 
 
@@ -47,6 +45,8 @@ def export():
 def see_through_backs():
     """Preview only: make back faces invisible, as they are in the browser."""
     for mat in bpy.data.materials:
+        if not mat.use_backface_culling:
+            continue
         tree = mat.node_tree
         output = tree.nodes["Material Output"]
         surface = output.inputs["Surface"]
@@ -81,6 +81,7 @@ def preview(name):
     scene.world = world
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 32
+    scene.cycles.transparent_max_bounces = 32
     scene.cycles.use_denoising = True
     scene.view_settings.exposure = 1.0
     scene.render.resolution_x, scene.render.resolution_y = 1600, 900
