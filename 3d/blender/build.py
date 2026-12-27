@@ -15,9 +15,11 @@ import common
 import exhibition_screen
 import hanging_globe
 import lab_room
+import photo_frames
 import round_table
 
-MODELS = [lab_room, round_table, hanging_globe, bookshelf, exhibition_screen]
+MODELS = [lab_room, round_table, hanging_globe, bookshelf, exhibition_screen,
+          photo_frames]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
                  "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
@@ -29,6 +31,8 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                   "angle": ((-1.3, -3.3, 1.6), (-4.9, .7, 1.7), 22)},
     "exhibition_screen": {"front": ((.9, 0, 1.6), (5, 0, 1.6), 24),
                           "angle": ((1.0, -3.3, 1.6), (4.9, .5, 1.55), 22)},
+    "photo_frames": {"front": ((0, -4.0, 1.55), (0, 0, 2.2), 26),
+                     "angle": ((1.7, -3.6, 1.45), (0, 0, 2.15), 24)},
 }
 
 

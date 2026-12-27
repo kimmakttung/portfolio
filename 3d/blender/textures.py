@@ -89,6 +89,25 @@ def screen_idle():
     image.resize((width, height), Image.LANCZOS).save(OUT / "screen_idle.jpg", quality=92)
 
 
+def placeholder_photos():
+    """Quiet abstract landscapes that stand in until real photos arrive."""
+    shapes = "PLPPLLP"              # portrait or landscape, as in photo_frames.py
+    for number, shape in enumerate(shapes, 1):
+        width, height = (384, 512) if shape == "P" else (512, 384)
+        tone = rng.uniform(.85, 1.1)
+        x, y = np.meshgrid(np.arange(width), np.linspace(0, 1, height))
+        pixels = blend((74, 62, 56), (206, 184, 160), 1 - np.abs(y - .55) * 1.6)
+        cx, cy, r = width * rng.uniform(.3, .7), height * rng.uniform(.26, .4), 34
+        disc = np.clip(r - np.hypot(x - cx, y * height - cy), 0, 1)[..., None]
+        sun = np.array((240, 226, 206))
+        pixels = pixels * (1 - disc) + sun * disc
+        for layer in range(4):
+            line = .52 + layer * .12 + noise(1, width, 190, 1)[0] * .035 + noise(1, width, 26, 1)[0] * .005
+            pixels[y > line] = np.array((120, 104, 94)) * (1 - layer * .24)
+        pixels += rng.normal(0, 3, (height, width, 1))
+        save(f"photo_{number:02}.jpg", pixels * tone)
+
+
 OUT.mkdir(exist_ok=True)
 wood("smoked_oak.jpg", (30, 21, 16), (74, 52, 39))
 black_marble("marble_wall.jpg")
@@ -97,3 +116,4 @@ night_facade()
 night_sky()
 wood("dark_walnut.jpg", (20, 13, 10), (60, 40, 30), .15)
 screen_idle()
+placeholder_photos()
