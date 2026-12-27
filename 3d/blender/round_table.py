@@ -3,9 +3,10 @@ import math
 from mathutils import Vector
 from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 
-HEIGHT, RUG_TOP = .74, .018
+HEIGHT, RUG_TOP = .78, .018
+GIRTH = TABLE_DIAMETER / 1.6      # the pedestal grows with the top
 SIDES = 128
-FLUTES, PER_FLUTE = 32, 6
+FLUTES, PER_FLUTE = 40, 6
 UP = Vector((0, 0, 1))
 
 
@@ -35,7 +36,7 @@ def fluted(radius, z, sides):
 
 def table_top():
     """A polished black marble disc held in a slim metal rim."""
-    marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=1.7)
+    marble = material("table_marble", "#141314", .1, texture="marble_table.jpg", metres=2.3)
     mesh, r = MeshBuilder(), TABLE_DIAMETER / 2
     nose, middle = .013, HEIGHT - .013      # a half-round metal nosing
     profile = [(r - .20, HEIGHT - .06), (r - .05, HEIGHT - .034), (r - nose, middle - nose)]
@@ -56,14 +57,15 @@ def metal():
 def table_base():
     """One waisted, fluted metal pedestal instead of four legs."""
     mesh, foot = MeshBuilder(), RUG_TOP + .022
-    plate = lathe(mesh, [(.41, RUG_TOP), (.41, foot - .010), (.407, foot - .003), (.40, foot)], lambda _: metal())
+    plate = lathe(mesh, [(r * GIRTH, z) for r, z in (
+        (.41, RUG_TOP), (.41, foot - .010), (.407, foot - .003), (.40, foot))], lambda _: metal())
     mesh.face(plate[-1], metal(), UP * 99)
     steps, top = 28, HEIGHT - .05
     profile = []
     for k in range(steps + 1):
         t = k / steps
         waist = .225 + .13 * abs(2 * t - .9) ** 2.2
-        profile.append((waist, foot + (top - foot) * t))
+        profile.append((waist * GIRTH, foot + (top - foot) * t))
     lathe(mesh, profile, lambda _: metal(), fluted, FLUTES * PER_FLUTE)
     return mesh
 

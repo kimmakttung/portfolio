@@ -11,11 +11,12 @@ from mathutils import Vector
 from common import MeshBuilder, ball, empty, material, ring
 from round_table import HEIGHT as TABLE, lathe
 
-RADIUS, CENTRE = .42, 1.74
+RADIUS, CENTRE = .62, 2.02
 LEAN = math.radians(23.4)               # towards the front
 POINTS = 20000                          # spread evenly over the whole sphere
 BUSAN = (35.18, 129.08)
 FRONT_LONGITUDE = 129.08                # faces the front at rest
+GROW = 1.4                              # the projector, against its first drawing
 LIGHT = "#bfe0ff"                       # the cool white shared by all holograms
 
 
@@ -58,16 +59,16 @@ def dots():
         lon = math.degrees(k * golden) % 360 - 180
         near_busan = on_sphere(lat, lon).angle(on_sphere(*BUSAN)) < .03
         if lat > -62 and is_land(lat, lon) and not near_busan:
-            dot(mesh, lat, lon, .0027, near)
-            dot(mesh, lat, lon, .0027, far, inward=True, corners=4)
-    dot(mesh, *BUSAN, .0095, red)
+            dot(mesh, lat, lon, .004, near)
+            dot(mesh, lat, lon, .004, far, inward=True, corners=4)
+    dot(mesh, *BUSAN, .014, red)
     return mesh
 
 
 def grid():
     """Hairline meridians and parallels, every 30 degrees."""
     line = material("holo_line", LIGHT, .5, glow=.8, alpha=.28, two_sided=True)
-    mesh, half = MeshBuilder(), .0011
+    mesh, half = MeshBuilder(), .0014
     for lon in range(0, 360, 30):
         sideways = on_sphere(0, lon + 90) * half
         path = [on_sphere(lat, lon, RADIUS) for lat in range(-90, 91, 3)]
@@ -107,10 +108,10 @@ def projector():
     mesh = MeshBuilder()
     profile = [(.180, 0), (.180, .008), (.177, .011), (.166, .011), (.166, .014), (.164, .024),
                (.160, .027), (.132, .027), (.130, .025)]
-    loops = lathe(mesh, [(r, TABLE + z) for r, z in profile], lambda _: metal, sides=96)
+    loops = lathe(mesh, [(r * GROW, TABLE + z) for r, z in profile], lambda _: metal, sides=96)
     mesh.face(loops[-1], lens, Vector((0, 0, 99)))
     for low, high in ((.118, .125), (.080, .082), (.040, .042)):
-        inner, outer = (ring(r, TABLE + .026, 96) for r in (low, high))
+        inner, outer = (ring(r * GROW, TABLE + .026, 96) for r in (low, high))
         for i in range(96):
             j = (i + 1) % 96
             mesh.face([inner[i], inner[j], outer[j], outer[i]], glow, Vector((0, 0, 99)))
@@ -122,7 +123,7 @@ def beam():
     light = material("holo_beam", LIGHT, .5, glow=1.0, texture="holo_beam.png", fade=True,
                      two_sided=True)
     mesh, sides = MeshBuilder(), 96
-    low, high = ring(.122, TABLE + .024, sides), ring(RADIUS * .72, CENTRE - RADIUS * .7, sides)
+    low, high = ring(.122 * GROW, TABLE + .024, sides), ring(RADIUS * .72, CENTRE - RADIUS * .7, sides)
     for i in range(sides):
         j = (i + 1) % sides
         mesh.face([low[i], low[j], high[j], high[i]], light,

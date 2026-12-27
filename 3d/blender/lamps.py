@@ -10,7 +10,7 @@ from lab_room import HEIGHT
 
 CEILING = HEIGHT - .12
 # x, y, height of the glass, its radius, power in watts
-PLACES = [(-3.72, 2.86, 1.90, .16, 46), (-3.18, 3.36, 2.42, .12, 28), (3.70, -2.95, 1.90, .16, 46)]
+PLACES = [(-5.35, 4.05, 2.35, .21, 90), (-4.70, 4.75, 3.05, .16, 55), (5.30, -4.15, 2.35, .21, 90)]
 WARM = "#ffb870"
 
 

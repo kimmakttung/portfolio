@@ -16,27 +16,28 @@ import exhibition_screen
 import hologram_globe
 import hologram_photos
 import lab_room
+import ladder
 import lamps
 import round_table
 
-MODELS = [lab_room, round_table, bookshelf, exhibition_screen,
+MODELS = [lab_room, round_table, bookshelf, ladder, exhibition_screen,
           hologram_globe, hologram_photos, lamps]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
-    "lab_room": {"front": ((0, -4.1, 1.55), (0, 4, 1.7), 17),
-                 "angle": ((7, -11.5, 11.5), (0, -.4, .8), 31)},
-    "round_table": {"front": ((0, -2.9, 1.25), (0, 0, .62), 30),
-                    "angle": ((.75, -2.75, 1.85), (0, 0, .5), 30)},
-    "bookshelf": {"front": ((-.9, 0, 1.75), (-5, 0, 1.75), 21),
-                  "angle": ((-1.3, -3.3, 1.6), (-4.9, .7, 1.7), 22)},
-    "bookshelf_close": {"front": ((-3.2, -.2, 1.5), (-5, .4, 1.55), 32)},
-    "exhibition_screen": {"front": ((.9, 0, 1.6), (5, 0, 1.6), 24),
-                          "angle": ((1.0, -3.3, 1.6), (4.9, .5, 1.55), 22)},
-    "holograms": {"front": ((0, -4.0, 1.55), (0, 0, 1.62), 27),
-                  "angle": ((-2.3, -3.2, 1.5), (0, 0, 1.55), 24)},
-    "lamps": {"front": ((-2.7, -.7, 1.6), (-3.35, 3.1, 1.9), 27),
-              "angle": ((2.3, .5, 1.6), (3.9, -3.0, 1.7), 24)},
-    "lab_full": {"front": ((0, -4.15, 1.6), (0, 4, 1.62), 17),
-                 "angle": ((3.3, -3.2, 2.0), (-2.2, 2.4, 1.35), 17)},
+    "lab_room": {"front": ((0, -5.7, 1.65), (0, 5, 2.0), 17),
+                 "angle": ((9.5, -15.5, 15.5), (0, -.5, 1), 31)},
+    "round_table": {"front": ((0, -4.0, 1.5), (0, 0, .72), 30),
+                    "angle": ((1.0, -3.8, 2.3), (0, 0, .6), 30)},
+    "bookshelf": {"front": ((-1.2, 0, 2.1), (-7, 0, 2.3), 21),
+                  "angle": ((-1.9, -4.5, 1.65), (-6.9, .9, 2.2), 21)},
+    "bookshelf_close": {"front": ((-4.9, -.2, 1.6), (-7, .4, 1.65), 30)},
+    "exhibition_screen": {"front": ((1.2, 0, 1.9), (7, 0, 2.1), 22),
+                          "angle": ((1.4, -4.6, 1.65), (6.9, .7, 2.05), 21)},
+    "holograms": {"front": ((0, -5.6, 1.65), (0, 0, 1.95), 27),
+                  "angle": ((-3.2, -4.5, 1.65), (0, 0, 1.9), 24)},
+    "lamps": {"front": ((-3.6, -.9, 1.65), (-4.9, 4.4, 2.3), 27),
+              "angle": ((3.2, .7, 1.65), (5.5, -4.2, 2.1), 24)},
+    "lab_full": {"front": ((0, -5.8, 1.65), (0, 5.5, 2.05), 17),
+                 "angle": ((4.6, -4.5, 2.1), (-3.1, 3.3, 1.85), 17)},
 }
 
 
@@ -77,11 +78,11 @@ def light(position, power, color, radius, reflected=True):
 def preview(name):
     scene = bpy.context.scene
     see_through_backs()
-    light((0, 0, 3.0), 260, (1, .86, .72), .5, reflected=False)
-    for x in (-3.4, 3.4):
-        light((x, -.6, 2.9), 130, (1, .8, .62), .4, reflected=False)
+    light((0, 0, 4.0), 470, (1, .86, .72), .5, reflected=False)
+    for x in (-4.8, 4.8):
+        light((x, -.8, 3.9), 260, (1, .8, .62), .4, reflected=False)
     if name != "lab_room":      # soft fill so close-ups show the shaded side
-        light((-1.6, -3.4, 1.1), 26, (1, .84, .7), .6, reflected=False)
+        light((-2.2, -4.7, 1.3), 50, (1, .84, .7), .6, reflected=False)
     world = bpy.data.worlds.new("preview_world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)

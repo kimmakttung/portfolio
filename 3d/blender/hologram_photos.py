@@ -10,11 +10,11 @@ from common import MeshBuilder, empty, material
 from hologram_globe import LIGHT
 
 # angle around the table (-90 = front), distance, height of the centre, w, h, turn
-PLACES = [(-146, 1.45, 1.98, .45, .60, 8), (-36, 1.50, 1.62, .60, .45, -7),
-          (-4, 1.40, 2.30, .39, .52, 5), (40, 1.52, 1.78, .45, .60, -6),
-          (78, 1.42, 2.46, .60, .45, 6), (134, 1.50, 1.74, .60, .45, -5),
-          (176, 1.42, 2.36, .39, .52, 7)]
-MARGIN, LINE, CORNER = .016, .0016, .07
+PLACES = [(-146, 2.10, 2.35, .66, .88, 8), (-36, 2.20, 1.85, .88, .66, -7),
+          (-4, 2.05, 2.90, .57, .76, 5), (40, 2.20, 2.05, .66, .88, -6),
+          (78, 2.05, 3.10, .88, .66, 6), (134, 2.20, 2.00, .88, .66, -5),
+          (176, 2.05, 2.95, .57, .76, 7)]
+MARGIN, LINE, CORNER = .022, .002, .10
 
 
 def sheet(mesh, width, height, mat, depth):

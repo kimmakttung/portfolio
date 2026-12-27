@@ -12,13 +12,13 @@ from lab_room import HALF_WIDTH, bronze, oak
 from round_table import lathe
 
 WALL = -HALF_WIDTH + .045       # face of the wall panels
-LENGTH, DEPTH = 5.4, .36
-BAYS, ROWS = 5, 5
-CABINET, TOP = .72, 3.46        # closed doors below, open shelves above
+LENGTH, DEPTH = 7.1, .38
+BAYS, ROWS = 7, 7
+CABINET, TOP = .78, 4.56        # closed doors below, open shelves above
 BOARD = .03
 BAY, ROW = LENGTH / BAYS, (TOP - CABINET) / ROWS
 COVERS = {"ivory": ("#a89c8a", 5), "stone": ("#7d746a", 5), "charcoal": ("#2c2a2b", 6),
-          "umber": ("#4b3528", 4), "black": ("#121112", 5), "red": ("#8e1a22", 1)}
+          "umber": ("#4b3528", 4), "black": ("#121112", 5), "red": ("#8e1a22", .3)}
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
@@ -65,7 +65,7 @@ def light_strips():
 
 def book_meshes():
     """Unit books: x = depth with the spine at 1, y = thickness, z = height."""
-    joint, arc = .955, 6            # where the boards end and the round spine starts
+    joint, arc = .955, 4            # where the boards end and the round spine starts
 
     def spine(t, lift=0.0):
         return joint + (1 - joint) * math.sin(math.pi * t) + lift

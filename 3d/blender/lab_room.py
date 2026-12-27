@@ -8,10 +8,10 @@ import random
 from mathutils import Vector
 from common import MeshBuilder, TABLE_DIAMETER, empty, material, ring
 
-HALF_WIDTH, HALF_DEPTH, HEIGHT = 5.0, 4.5, 3.8
-CORNER = 1.6                    # how far each corner is cut off
-SIDES = 48
-OCULUS, OCULUS_DEPTH = 1.9, .3  # round recess in the ceiling, above the table
+HALF_WIDTH, HALF_DEPTH, HEIGHT = 7.0, 6.0, 5.0
+CORNER = 2.2                    # how far each corner is cut off
+SIDES = 96
+OCULUS, OCULUS_DEPTH = 2.7, .4  # round recess in the ceiling, above the table
 COVE = .22                      # lit gap between the ceiling panel and the walls
 UP = Vector((0, 0, 1))
 # Walls run counter-clockwise from the right-hand one.
@@ -61,9 +61,9 @@ def rug():
     wool = material("rug_wool", "#3b3633", 1)
     red = material("rug_red_line", "#8e1a22", .9)
     mesh, top = MeshBuilder(), .018
-    edge = TABLE_DIAMETER / 2 + .95
-    loops = [ring(edge, 0, SIDES), ring(edge, top, SIDES), ring(edge - .10, top, SIDES),
-             ring(edge - .125, top, SIDES)]
+    edge = TABLE_DIAMETER / 2 + 1.3
+    loops = [ring(edge, 0, SIDES), ring(edge, top, SIDES), ring(edge - .13, top, SIDES),
+             ring(edge - .16, top, SIDES)]
     mesh.face(loops[3], wool, UP * 99)
     for i in range(SIDES):
         j = (i + 1) % SIDES
@@ -106,7 +106,7 @@ def windows():
     mesh = MeshBuilder()
     for i in GLASS:
         a, along, inward, length = side(i)
-        panes = 4 if i == BACK else 1
+        panes = 5 if i == BACK else 2
         for k in range(panes + 1):
             thick = .05 if 0 < k < panes else .08
             mesh.box(a + along * (k * length / panes - thick / 2) - inward * .06,
@@ -133,7 +133,7 @@ def curtains():
     mesh = MeshBuilder()
     for i, from_end in ((BACK_RIGHT, False), (BACK_LEFT, True)):
         a, along, inward, length = side(i)
-        folds, width = 14, .62
+        folds, width = 22, 1.0
         line = []
         for k in range(folds + 1):
             s = k * width / folds + .05
@@ -150,12 +150,12 @@ def window_bench():
     leather = material("bench_leather", "#54382a", .6)
     mesh = MeshBuilder()
     a, along, inward, length = side(BACK)
-    start, run = a + along * .35 + inward * .22, length - .7
-    mesh.box(start + UP * .08, along * run, inward * .58, UP * .22, oak())
-    pads = 4
+    start, run = a + along * .5 + inward * .24, length - 1.0
+    mesh.box(start + UP * .08, along * run, inward * .68, UP * .22, oak())
+    pads = 5
     for k in range(pads):
         mesh.box(start + along * (k * run / pads + .008) + UP * .30, along * (run / pads - .016),
-                 inward * .60, UP * .13, leather)
+                 inward * .70, UP * .14, leather)
     return mesh
 
 

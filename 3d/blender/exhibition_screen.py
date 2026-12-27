@@ -10,10 +10,10 @@ from common import MeshBuilder, empty, material
 from lab_room import HALF_WIDTH, bronze, oak
 
 WALL = HALF_WIDTH - .04         # face of the marble slab
-WIDTH = 3.6
+WIDTH = 5.2
 HEIGHT = WIDTH * 9 / 16
-MIDDLE, STAND_OFF, THICK, EDGE = 1.98, .09, .03, .014
-CONSOLE_LENGTH, CONSOLE_DEPTH = 4.4, .42
+MIDDLE, STAND_OFF, THICK, EDGE = 2.55, .09, .03, .014
+CONSOLE_LENGTH, CONSOLE_DEPTH = 6.2, .48
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 ROOM = Vector((0, 0, MIDDLE))
 
@@ -69,12 +69,12 @@ def console():
     mesh.box(left, X * CONSOLE_DEPTH, Y * CONSOLE_LENGTH, Z * .30, oak())
     mesh.box(left + Vector((-.012, -.012, .30)), X * (CONSOLE_DEPTH + .012),
              Y * (CONSOLE_LENGTH + .024), Z * .022, bronze())
-    drawer = CONSOLE_LENGTH / 4
-    for k in range(4):
+    drawer = CONSOLE_LENGTH / 5
+    for k in range(5):
         mesh.box(left + Vector((-.012, k * drawer + .004, .008)), X * .012,
                  Y * (drawer - .008), Z * .284, oak(), (k * .47, 0))
     pot = MeshBuilder()
-    vase(pot, at(.21, -1.86, .562), 0, material("ceramic_black", "#1a1819", .35))
+    vase(pot, at(.24, -2.7, .562), 0, material("ceramic_black", "#1a1819", .35))
     return mesh, pot
 
 
