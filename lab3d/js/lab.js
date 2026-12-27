@@ -59,9 +59,15 @@ export async function createLab(sections, page, onProgress) {
   scene.background = new THREE.Color('#050506');
   const camera = new THREE.PerspectiveCamera(60, 1, .08, 400);
 
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // Decode textures through <img>: strict hosts refuse fetch() on blob addresses.
+  loader.register((parser) => {
+    parser.textureLoader = new THREE.TextureLoader(parser.options.manager);
+    return { name: 'image_textures' };
+  });
   const files = await download((part) => onProgress(part * .94));
   const [gltf, roomMap, tableMap, books] = await Promise.all([
-    files.model.arrayBuffer().then((data) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '')),
+    files.model.arrayBuffer().then((data) => loader.parseAsync(data, '')),
     texture(files.room), texture(files.table), files.books.text().then(JSON.parse),
   ]);
   const root = gltf.scene;
