@@ -1,6 +1,7 @@
 // conect labo: a scroll-driven walk around the round table.
 import { SECTIONS } from './content.js';
 import { buildPage } from './page.js';
+import { download } from './load.js';
 
 const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -11,11 +12,14 @@ const loadNumber = document.getElementById('load-number');
 const loadBar = document.getElementById('load-bar');
 
 try {
-  const { createLab } = await import('./lab.js');
-  const lab = await createLab(SECTIONS, page, (part) => {
+  const report = (part) => {
     loadNumber.textContent = `${Math.round(part * 100)}%`;
     loadBar.style.transform = `scaleX(${part})`;
-  });
+  };
+  const files = download((part) => report(part * .94));
+  files.catch(() => {});                             // createLab reports it
+  const { createLab } = await import('./lab.js');
+  const lab = await createLab(SECTIONS, page, files, report);
   window.conectLab = lab;                            // for checking a view from the console
 } catch (error) {
   console.error(error);

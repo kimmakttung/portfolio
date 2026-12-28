@@ -10,6 +10,7 @@
 | 카메라가 멈추는 자리와 날아가는 길 (`via` 지나는 곳, `roll` 기울기, `phone`은 휴대폰용) | `js/path.js` |
 | 장면, 스크롤, 클릭, 화질 자동 조절 | `js/lab.js` |
 | 홀로그램 화면(hologram screen)의 위치와 유리 효과 | `js/holo.js` |
+| 파일 받기와 로딩 진행률 | `js/load.js` |
 | 구운 빛, 반사 | `js/room-light.js` |
 | 레이아웃과 색 | `style.css` |
 
@@ -24,10 +25,9 @@
 `3d/blender/build.py`로 `lab.blend`를 만든 뒤:
 
     python 3d/blender/bake.py OUT 64          # CPU 4코어에서 약 4분
-    npx gltf-transform webp OUT/lab.baked.glb OUT/a.glb --quality 86
-    npx gltf-transform meshopt OUT/a.glb lab3d/assets/lab.glb --level medium --quantize-color 14
+    node 3d/optimize.mjs OUT/lab.baked.glb lab3d/assets/lab.glb   # 필요한 패키지는 파일 첫머리에
 
 `OUT/light_*.png`는 WebP(quality 92)로 바꿔 `lab3d/assets/`에, `OUT/books.json`은 그대로 넣는다.
-파일 크기가 바뀌면 `js/lab.js`의 `FILES`(로딩 진행률 계산용)도 맞춘다.
+파일 크기가 바뀌면 `js/load.js`의 `FILES`(로딩 진행률 계산용)도 맞춘다.
 
 claude.ai 아티팩트는 `.glb`를 내주지 않아서, 그곳에 올릴 때만 `lab.glb` 대신 base64 한 줄을 담은 `assets/lab.glb.json`(`["..."]`)을 올린다.

@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { applyRoomLight, captureReflections, spill } from './room-light.js';
+import { applyRoomLight, captureReflections, glowOnly, spill } from './room-light.js';
 import { createHoloScreens } from './holo.js';
 import { poses } from './path.js';
 
@@ -15,39 +15,6 @@ const { damp, degToRad } = THREE.MathUtils;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(max-width: 820px)');
 const light = small.matches || matchMedia('(pointer: coarse)').matches;   // phones: lighter effects
-
-// File sizes keep the percentage honest when the server sends no length.
-const FILES = { model: ['assets/lab.glb', 3537208], books: ['assets/books.json', 47615], room: ['assets/light_room.webp', 173654], hall: ['assets/light_hall.webp', 77582], table: ['assets/light_table.webp', 40684] };
-
-async function download(onProgress) {
-  const total = Object.values(FILES).reduce((sum, [, size]) => sum + size, 0);
-  const got = {};
-  const report = () => onProgress(Math.min(Object.values(got).reduce((a, b) => a + b, 0) / total, 1));
-  const entries = await Promise.all(Object.entries(FILES).map(async ([key, [url, length]]) => {
-    let size = length;
-    let answer = await fetch(url);
-    // Hosts that refuse .glb (claude.ai artifacts) carry the model as base64 in JSON.
-    const packed = !answer.ok && key === 'model';
-    if (packed) { answer = await fetch(`${url}.json`); size = Math.round(size * 4 / 3); }
-    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
-    const reader = answer.body.getReader(), parts = [];
-    got[key] = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value);
-      got[key] = Math.min(got[key] + value.length * length / size, length);
-      report();
-    }
-    got[key] = length;
-    report();
-    const file = new Blob(parts);
-    if (!packed) return [key, file];
-    const text = atob(JSON.parse(await file.text())[0]);
-    return [key, new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))])];
-  }));
-  return Object.fromEntries(entries);
-}
 
 async function texture(source) {
   const image = new Image();
@@ -59,11 +26,12 @@ async function texture(source) {
 }
 
 /** What an empty slot shows until its picture arrives: the title on dark glass. */
-async function titleCard({ title, kind, accent = '#c9a27a' }) {
+async function titleCard({ title, kind, accent = '#c9a27a' }, big) {
   const canvas = document.createElement('canvas');
-  canvas.width = 960;
-  canvas.height = 540;
+  canvas.width = big ? 960 : 640;
+  canvas.height = canvas.width * 9 / 16;
   const pen = canvas.getContext('2d');
+  pen.scale(canvas.width / 960, canvas.width / 960);
   const face = '"Pretendard Variable", Pretendard, sans-serif';
   await Promise.race([
     Promise.all([document.fonts.load(`700 60px ${face}`, title), document.fonts.load(`500 30px ${face}`, kind)]),
@@ -90,7 +58,7 @@ async function titleCard({ title, kind, accent = '#c9a27a' }) {
   return new THREE.CanvasTexture(canvas);
 }
 
-export async function createLab(sections, page, onProgress) {
+export async function createLab(sections, page, download, onProgress) {
   const canvas = document.getElementById('lab');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: light, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -105,7 +73,7 @@ export async function createLab(sections, page, onProgress) {
     parser.textureLoader = new THREE.TextureLoader(parser.options.manager);
     return { name: 'image_textures' };
   });
-  const files = await download((part) => onProgress(part * .94));
+  const files = await download;
   const [gltf, roomMap, hallMap, tableMap, books] = await Promise.all([
     files.model.arrayBuffer().then((data) => loader.parseAsync(data, '')),
     texture(files.room), texture(files.hall), texture(files.table), files.books.text().then(JSON.parse),
@@ -117,13 +85,14 @@ export async function createLab(sections, page, onProgress) {
   const hall = get('gallery_hall'), table = get('round_table'), globe = get('globe_spin'), photos = get('hologram_photos');
   root.traverse((o) => { if (o.isLight) o.visible = false; });    // their light is in the bake
 
+  glowOnly(root);
   // The hall's many lines of light would drown it in bloom at full strength.
   const calm = new Map();
   hall.traverse((mesh) => {
     if (!mesh.isMesh || !/^(cove|ring)_light_glow/.test(mesh.material.name)) return;
     if (!calm.has(mesh.material)) {
       const material = mesh.material.clone();
-      material.emissiveIntensity *= .3;
+      material.color.multiplyScalar(.3);
       calm.set(mesh.material, material);
     }
     mesh.material = calm.get(mesh.material);
@@ -201,16 +170,17 @@ export async function createLab(sections, page, onProgress) {
   const hang = (name, index, work) => get(name).traverse((mesh) => {
     if (!mesh.isMesh) return;
     const material = mesh.material;
-    panels.push({ mesh, index, base: material.emissiveIntensity, level: 1 });
+    panels.push({ mesh, index, base: material.color.r, level: 1, hall: true });
     const set = (map) => {
       map.flipY = false;
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 8;
-      material.emissiveMap = map;
-      material.needsUpdate = true;
+      renderer.initTexture(map);
+      material.map?.dispose();
+      material.map = map;
       if (still) draw();
     };
-    titleCard(work).then(set);
+    titleCard(work, !light && work.slot).then(set);
     if (work.image) texture(work.image).then(set).catch(() => {});
   });
   sections.forEach((section, index) => {
@@ -221,15 +191,18 @@ export async function createLab(sections, page, onProgress) {
   const holo = createHoloScreens(scene, page.blocks, sections);
 
   /* Sizes and effects */
-  let composer = null, bloom = null, ratio = Math.min(devicePixelRatio, light ? 1.6 : 1.75);
+  const view = { w: 1, h: 1, right: 0, up: 0 };
+  let composer = null, bloom = null, ratio = Math.min(devicePixelRatio, 1.5);
   if (!light) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
     bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .16, .5, .95);
+    // The glow is soft anyway: blur it at page size, not at the screen's full sharpness.
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = () => setSize(view.w, view.h);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
-  const view = { w: 1, h: 1, right: 0, up: 0 };
   function resize() {
     view.w = canvas.clientWidth;
     view.h = canvas.clientHeight;
@@ -292,7 +265,8 @@ export async function createLab(sections, page, onProgress) {
     for (const p of panels) {
       const goal = p.index === hover ? 1.7 : p.index === active ? 1.1 : .75;
       p.level = still ? goal : damp(p.level, goal, 6, delta);
-      p.mesh.material.emissiveIntensity = p.base * p.level;
+      if (p.hall) p.mesh.material.color.setScalar(p.base * p.level);
+      else p.mesh.material.emissiveIntensity = p.base * p.level;
     }
     if (!still) {
       globe.rotation.y += delta * .09;
@@ -308,7 +282,8 @@ export async function createLab(sections, page, onProgress) {
       map.flipY = false;
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 4;
-      face.emissiveMap = map;
+      renderer.initTexture(map);
+      face.map = map;
       if (still) draw();
     }).catch(() => {});
   });
@@ -364,21 +339,31 @@ export async function createLab(sections, page, onProgress) {
   }
 
   /* Pointer: small parallax, and the table's screens are buttons */
-  const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+  const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), facing = new THREE.Vector3();
   const panelAt = (event) => {
     if (page.sheet.open || event.target.closest('a, button, dialog')) return -1;
     spot.set(event.clientX / view.w * 2 - 1, 1 - event.clientY / view.h * 2);
     ray.setFromCamera(spot, camera);
-    const hit = ray.intersectObjects([table, hall], true)[0];
-    return hit ? panels.find((p) => p.mesh === hit.object)?.index ?? -1 : -1;
+    // From inside the lab the hall's pictures are behind a wall. Backs don't count.
+    const inHall = camera.position.z > 6;
+    const near = panels.filter((p) => inHall || !p.hall);
+    const hit = ray.intersectObjects(near.map((p) => p.mesh), false)
+      .find(({ face, object }) => facing.copy(face.normal).transformDirection(object.matrixWorld).dot(ray.ray.direction) < 0);
+    return hit ? near.find((p) => p.mesh === hit.object).index : -1;
+  };
+  let moved = null;                            // looked up once per drawn frame, however fast the mouse
+  const point = () => {
+    if (!moved) return;
+    hover = panelAt(moved);
+    moved = null;
+    document.body.style.cursor = hover >= 0 ? 'pointer' : '';
   };
   addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
     pointer.x = event.clientX / view.w * 2 - 1;
     pointer.y = event.clientY / view.h * 2 - 1;
-    hover = panelAt(event);
-    document.body.style.cursor = hover >= 0 ? 'pointer' : '';
-    if (still) draw();
+    moved = event;
+    if (still) { point(); draw(); }
   });
   const goTo = (index) => {
     const block = page.blocks[index + 1];
@@ -395,23 +380,43 @@ export async function createLab(sections, page, onProgress) {
     goTo(sections.findIndex((section) => link.hash === `#${section.id}`));
   }));
 
-  /* Loop: stops when hidden or covered by the sheet, and sharpens or softens to stay smooth */
-  let slow = 0, frames = 0;
-  function wake() { if (still) draw(); }
+  /* Loop: full speed while something moves, 30 frames a second at rest, none when hidden */
+  let busy = 0, before = -1;
+  function wake() { if (still) draw(); else busy = performance.now() + 500; }
   function frame(now) {
     if (document.hidden || (page.sheet.open && light) || lab.paused) { last = 0; return; }
     const gap = last ? (now - last) / 1000 : 0;
+    const scroll = timeline.time();
+    if (scroll !== before || Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py) > .01) busy = now + 500;
+    before = scroll;
+    if (last && now > busy && gap < .03) return;
     const delta = Math.min(gap, .05);
     last = now;
     time += delta;
     pointer.px = damp(pointer.px, pointer.x, 3, delta);
     pointer.py = damp(pointer.py, pointer.y, 3, delta);
+    point();
+    if (now < busy) keepSmooth(gap);
     draw(delta);
-    if (gap > 0 && gap < .15) { frames++; slow += gap; }
-    if (frames === 45) {
-      if (slow / frames > .024 && ratio > .8) { ratio = Math.max(ratio * .82, .8); resize(); }
-      frames = slow = 0;
-    }
+  }
+
+  // Softens the picture on slow machines. If that brings no speed (a browser that
+  // is held at 30 frames to save power, say), it goes back to sharp and stays.
+  const gaps = [];
+  let settled = false, sharp = 0, was = 0;
+  function keepSmooth(gap) {
+    if (settled || gap <= 0 || gap > 1) return;
+    gaps.push(gap);
+    if (gaps.length < 24) return;
+    const typical = gaps.sort((a, b) => a - b)[12];
+    gaps.length = 0;
+    if (sharp && typical > was * .93) { ratio = sharp; settled = true; resize(); return; }
+    sharp = 0;
+    if (typical < .021 || ratio <= .75) return;
+    was = typical;
+    sharp = ratio;
+    ratio = Math.max(ratio * Math.max(Math.sqrt(.0167 / typical), .7), .75);
+    resize();
   }
   const lab = { renderer, scene, camera, pose, steps, draw, timeline, paused: false, setActive, resize, step: (t) => { time += t; } };
 
@@ -421,7 +426,15 @@ export async function createLab(sections, page, onProgress) {
   resize();
   setActive(-1);
   onProgress(.97);
+  // Build every shader and send every mesh and picture to the graphics card now,
+  // behind the loading screen, so nothing stutters when it first comes into view.
+  renderer.setRenderTarget(composer?.readBuffer ?? null);    // shaders depend on where they draw
   await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  const culled = [];
+  scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+  draw();
+  culled.forEach((o) => { o.frustumCulled = true; });
   draw();
   onProgress(1);
   if (!still) renderer.setAnimationLoop(frame);

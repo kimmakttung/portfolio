@@ -41,6 +41,28 @@ function patch(material, source, zone) {
   return material;
 }
 
+/**
+ * Lines of light, holograms, pictures and the night outside only glow, so they
+ * skip the lighting maths: one flat colour or image. The table's screens and the
+ * exhibition screen keep theirs for the reflections.
+ */
+export function glowOnly(root) {
+  const flat = new Map();
+  root.traverse((mesh) => {
+    const from = mesh.material;
+    if (!mesh.isMesh || !from.emissive?.getHex() || /^(panel_image|screen_image)/.test(from.name)) return;
+    const id = from.name;                       // the loader copies materials per mesh kind
+    if (!flat.has(id)) {
+      const material = new THREE.MeshBasicMaterial({
+        name: from.name, map: from.emissiveMap, transparent: from.transparent, opacity: from.opacity, side: from.side,
+      });
+      material.color.copy(from.emissive).multiplyScalar(from.emissiveIntensity);
+      flat.set(id, material);
+    }
+    mesh.material = flat.get(id);
+  });
+}
+
 /** Give every baked mesh its light. `books` is books.json: [x, y, z, r, g, b]. */
 export function applyRoomLight(root, { roomMap, hallMap, tableMap, books }) {
   for (const map of [roomMap, hallMap, tableMap]) {
@@ -70,7 +92,7 @@ export function applyRoomLight(root, { roomMap, hallMap, tableMap, books }) {
   }
   const matrix = new THREE.Matrix4(), at = new THREE.Vector3(), color = new THREE.Color();
   root.traverse((mesh) => {
-    if (!mesh.isMesh || mesh.material.emissiveIntensity * mesh.material.emissive.getHex() > 0) return;
+    if (!mesh.isMesh || !mesh.material.emissive || mesh.material.emissive.getHex()) return;
     if (mesh.isInstancedMesh) {
       for (let i = 0; i < mesh.count; i++) {
         mesh.getMatrixAt(i, matrix);
