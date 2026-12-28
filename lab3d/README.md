@@ -1,0 +1,35 @@
+# conect labo 3D 연구실
+
+스크롤로 원형 테이블(round table)을 한 바퀴 도는 포트폴리오. 빌드 과정 없이 정적 파일로 열린다.
+
+    python3 -m http.server      # 저장소 루트에서 실행한 뒤 / 열기
+
+| 고칠 것 | 파일 |
+| --- | --- |
+| 문구, 칩, 상세 시트, 연락처 빈칸 | `js/content.js` |
+| 카메라가 멈추는 자리와 날아가는 길 (`via` 지나는 곳, `roll` 기울기, `phone`은 휴대폰용) | `js/path.js` |
+| 장면, 스크롤, 클릭, 화질 자동 조절 | `js/lab.js` |
+| 홀로그램 화면(hologram screen)의 위치와 유리 효과 | `js/holo.js` |
+| 파일 받기와 로딩 진행률 | `js/load.js` |
+| 구운 빛, 반사 | `js/room-light.js` |
+| 레이아웃과 색 | `style.css` |
+
+페이지 자체는 저장소 루트의 `index.html`이고, `<base href="lab3d/">`로 이 폴더의 파일을 쓴다. 이전 첫 화면은 `room.html`에 남아 있다.
+
+`vendor/`는 three.js r188(MIT, esbuild로 압축)과 GSAP 3.15.1(standard license) 사본이다.
+
+## 전시관(gallery hall)에 그림 걸기
+
+그림을 `assets/`에 넣고 `js/content.js`에서 그 기획의 `image: ''`에 경로를 적는다(16:9 권장). 전시관과 상세 화면에 함께 걸린다. 액자를 옮기려면 `3d/blender/gallery_hall.py`와 `js/path.js`의 `PICTURES`를 같이 바꾼다.
+
+## 모델과 빛 다시 만들기
+
+`3d/blender/build.py`로 `lab.blend`를 만든 뒤:
+
+    python 3d/blender/bake.py OUT 64          # CPU 4코어에서 약 4분
+    node 3d/optimize.mjs OUT/lab.baked.glb lab3d/assets/lab.glb   # 필요한 패키지는 파일 첫머리에
+
+`OUT/light_*.png`는 WebP(quality 92)로 바꿔 `lab3d/assets/`에, `OUT/books.json`은 그대로 넣는다.
+파일 크기가 바뀌면 `js/load.js`의 `FILES`(로딩 진행률 계산용)도 맞춘다.
+
+claude.ai 아티팩트는 `.glb`를 내주지 않아서, 그곳에 올릴 때만 `lab.glb` 대신 base64 한 줄을 담은 `assets/lab.glb.json`(`["..."]`)을 올린다.
