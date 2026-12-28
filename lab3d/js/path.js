@@ -27,7 +27,7 @@ export const STOPS = [
     phone: { look: [5.6, 2.1, .55], fov: 60 } },                                    // from the other side
   piece(-1, 9.4, { travel: 1.5, via: { at: [.2, 4.9], height: 2.0, look: [0, 1.8, 16], fov: 58 } }),
   piece(1, 13.3), piece(-1, 17.2), piece(1, 21.1), piece(-1, 25.0),
-  { at: [0, 22.9], height: 1.85, look: [1.1, 2.0, 29.6], fov: 56, phone: { at: [0, 20.6], look: [0, 2.0, 29.6], fov: 60 } },   // end wall
+  { at: [0, 22.9], height: 1.85, look: [.55, 2.0, 29.6], fov: 59, phone: { at: [0, 20.6], look: [0, 2.0, 29.6], fov: 60 } },   // end wall
   { at: [0, 9.6], height: 1.9, look: [0, 2.1, 0], fov: 58, turn: 4, hold: .5, travel: 1.6,
     via: { at: [.6, 17.5], height: 2.1, look: [-3.5, 1.9, 15], fov: 60 } },         // the lab through the doorway
 ];
