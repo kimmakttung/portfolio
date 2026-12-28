@@ -189,7 +189,7 @@ export async function createLab(sections, page, download, onProgress) {
   const holo = createHoloScreens(scene, page.blocks, sections);
 
   /* Sizes and effects */
-  const view = { w: 1, h: 1, right: 0, up: 0 };
+  const view = { w: 1, h: 1, safe: 1, ratio: 0, right: 0, up: 0 };
   let composer = null, bloom = null, ratio = Math.min(devicePixelRatio, 1.5);
   if (!light) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
@@ -201,9 +201,17 @@ export async function createLab(sections, page, download, onProgress) {
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
+  // The canvas fills the tallest the page can get. `safe` is the part that stays
+  // visible while a phone browser shows its bars; the shot and the panels fit in it.
+  // It only shrinks, so nothing jumps when the bars slide away on scrolling.
+  const ruler = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'ruler' }));
   function resize() {
-    view.w = canvas.clientWidth;
-    view.h = canvas.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const seen = Math.min(innerHeight, ruler.offsetHeight || Infinity, h);
+    const safe = w === view.w && light ? Math.min(view.safe, seen) : seen;
+    if (w === view.w && h === view.h && safe === view.safe && ratio === view.ratio) return;
+    Object.assign(view, { w, h, safe, ratio });
+    document.documentElement.style.setProperty('--safe', `${safe}px`);
     const narrow = view.w <= 820;
     view.right = narrow ? 0 : .16;             // leave the panel's side of the frame calm
     view.up = narrow ? .2 : 0;
@@ -215,7 +223,7 @@ export async function createLab(sections, page, download, onProgress) {
   }
 
   /* Scroll */
-  const { steps, timing, track } = poses(small.matches);
+  const { steps, timing, track } = poses(small.matches, innerHeight < 480);
   small.addEventListener('change', () => location.reload());
   const pose = { ...steps[0] };
   const pointer = { x: 0, y: 0, px: 0, py: 0 };
@@ -225,7 +233,7 @@ export async function createLab(sections, page, download, onProgress) {
   function aim(eye, step, sway = 0) {
     const at = typeof step === 'number' ? steps[step] : step;
     const angle = degToRad(at.angle);
-    const aspect = view.w / view.h;
+    const aspect = view.w / view.safe;
     // Narrow screens see less to the sides, so widen the lens and step back a little.
     const tall = THREE.MathUtils.clamp((1.5 - aspect) / 1.05, 0, 1);
     const radius = at.radius ? Math.min(at.radius + tall * .5 * Math.min(at.radius / 3, 1), 5.75) : 0;
@@ -240,7 +248,7 @@ export async function createLab(sections, page, download, onProgress) {
     eye.rotateZ(degToRad(at.roll));
     eye.fov = Math.min(at.fov + tall * 20, 86);
     eye.aspect = aspect;
-    eye.setViewOffset(view.w, view.h, -view.right * view.w, view.up * view.h, view.w, view.h);
+    eye.setViewOffset(view.w, view.safe, -view.right * view.w, view.up * view.safe, view.w, view.h);
   }
   function place() {
     aim(camera, pose, still ? 0 : 1);
@@ -419,6 +427,7 @@ export async function createLab(sections, page, download, onProgress) {
   const lab = { renderer, scene, camera, pose, steps, draw, timeline, paused: false, setActive, resize, step: (t) => { time += t; } };
 
   addEventListener('resize', resize);
+  visualViewport?.addEventListener('resize', () => { if (visualViewport.scale === 1) resize(); });
   document.fonts?.addEventListener?.('loadingdone', () => { holo.layout(view, aim); if (still) draw(); });
   page.sheet.addEventListener('close', () => { if (still || light) draw(); });
   resize();

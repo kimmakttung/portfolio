@@ -56,12 +56,19 @@ export function createHoloScreens(scene, blocks, sections) {
       aim(eye, i * 2);
       eye.updateMatrixWorld();
       const w = screen.w = screen.box.offsetWidth, h = screen.h = screen.box.offsetHeight;
-      const unit = screen.unit = 2 * DISTANCE * Math.tan(degToRad(eye.fov) / 2) / view.h;
-      const left = narrow ? (view.w - w) / 2 : Math.max(view.w * .066, 28);
-      const top = narrow ? view.h - h - 24 : Math.max((view.h - h) / 2 + 14, 74);
+      const low = !narrow && view.safe < 480;                      // a phone on its side
+      const top = low ? 60 : narrow ? 64 : 74, bottom = low ? 34 : narrow ? 50 : 16;   // clear of menu and edge
+      // Short windows get a smaller panel; upright phones leave room for the scene above it.
+      const room = narrow ? Math.max(view.safe * .54, h * .84) : Infinity;
+      const fit = Math.min(1, (view.safe - top - bottom) / h, room / h);
+      const pixel = 2 * DISTANCE * Math.tan(degToRad(eye.fov) / 2) / view.safe;
+      const unit = screen.unit = pixel * fit;
+      const wide = w * fit, tall = h * fit;
+      const left = narrow ? (view.w - wide) / 2 : Math.max(view.w * .066, low ? 60 : 28);
+      const from = narrow ? view.safe - tall - bottom : Math.max((view.safe - tall) / 2 + (low ? 0 : 14), top);
       // Undo the sideways shift of the lens, then turn the screen a little to the room.
-      const x = (left + w / 2 - view.w * (.5 + view.right)) * unit;
-      const y = -(top + h / 2 - view.h * (.5 - view.up)) * unit;
+      const x = (left + wide / 2 - view.w * (.5 + view.right)) * pixel;
+      const y = -(from + tall / 2 - view.safe * (.5 - view.up)) * pixel;
       local.makeRotationY(degToRad(narrow ? 3 : 13)).setPosition(x, y, -DISTANCE);
       screen.anchor.multiplyMatrices(eye.matrixWorld, local);
       screen.mesh.matrixAutoUpdate = false;
