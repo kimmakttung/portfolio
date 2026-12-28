@@ -83,7 +83,6 @@ h2 { font-size: clamp(36px, 4.4vw, 62px); }
 .contacts div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); align-items: baseline; }
 dt { color: var(--soft); font-size: 15px; }
 .contacts a { font-weight: 600; text-underline-offset: 5px; text-decoration-color: var(--accent); }
-.blank { color: var(--soft); }
 
 /* Hologram screens: js/holo.js places each panel in the room */
 .holo .panel {
@@ -125,7 +124,6 @@ dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
 .media { padding: 36px 0 36px 36px; align-self: center; }
 .media img + img { margin-top: 14px; }
 .media img { display: block; width: 100%; height: auto; }
-.media .empty { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #8cc8ff12; color: var(--soft); font-size: 15px; }
 .media img.tall { max-height: min(620px, 76vh); object-fit: cover; object-position: 50% 40%; }
 .media video { display: block; height: min(640px, 78vh); max-width: 100%; aspect-ratio: 660 / 1310; margin: 0 auto; background: #0b0a14; }
 .text { padding: 48px 40px 48px 44px; align-self: center; }
@@ -171,9 +169,7 @@ dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
   .holo .shade { background: linear-gradient(0deg, #0b0a0acc 0, #0b0a0a00 50%), linear-gradient(180deg, #0b0a0a99 0, #0b0a0a00 14%); }
   dialog { width: calc(100vw - 20px); height: 90%; background: linear-gradient(160deg, #0b1a26f5, #070c12f7 60%); -webkit-backdrop-filter: none; backdrop-filter: none; }
   #sheet-body, #sheet-body.film { display: block; }
-  .media .empty { margin-top: 0; }
   .media { padding: 0; }
-  .media .empty { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #8cc8ff12; color: var(--soft); font-size: 15px; }
 .media img.tall { max-height: 52vh; }
   .media video { height: 62vh; }
   .text { padding: 28px 22px 48px; }

@@ -43,18 +43,16 @@ async function titleCard({ title, kind, accent = '#c9a27a' }, big) {
   pen.fillStyle = fill;
   pen.fillRect(0, 0, 960, 540);
   pen.fillStyle = accent;
-  pen.font = `500 32px ${face}`;
-  pen.fillText(kind, 70, 110);
+  pen.font = `500 34px ${face}`;
+  pen.fillText(kind, 70, 104);
   pen.fillStyle = '#f4efe9';
-  pen.font = `700 62px ${face}`;
-  let line = '', y = 200;
+  pen.font = `700 84px ${face}`;
+  const lines = [''];
   for (const word of title.split(' ')) {
-    if (line && pen.measureText(`${line} ${word}`).width > 820) { pen.fillText(line, 70, y); line = word; y += 78; } else line = line ? `${line} ${word}` : word;
+    const longer = `${lines.at(-1)} ${word}`.trim();
+    if (pen.measureText(longer).width > 820) lines.push(word); else lines[lines.length - 1] = longer;
   }
-  pen.fillText(line, 70, y);
-  pen.fillStyle = '#8d8178';
-  pen.font = `500 28px ${face}`;
-  pen.fillText('이미지 자리', 70, 470);
+  lines.forEach((line, i) => pen.fillText(line, 70, 468 - (lines.length - 1 - i) * 100));
   return new THREE.CanvasTexture(canvas);
 }
 

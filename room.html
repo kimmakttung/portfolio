@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<meta name="description" content="conect labo — 장면 속 사물을 선택하고 이야기를 발견하는 연결의 실험실.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="conect labo | 연결의 실험실">
+<meta property="og:description" content="연구실을 둘러보며 사람, 문화, 기획의 기록을 발견해 보세요.">
+<meta property="og:image" content="https://kimmakttung.github.io/portfolio/images/conect-event-room.webp">
+<meta property="og:url" content="https://kimmakttung.github.io/portfolio/room.html">
+<title>conect labo — 연결의 실험실</title>
+<link rel="icon" type="image/png" href="images/brand-favicon-32.png">
+<link rel="preload" href="images/conect-event-room.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="css/event-client.css?v=event-client-1">
+<script src="js/supabase-config.js"></script>
+<script type="module" src="js/event-client.js?v=event-client-1"></script>
+</head>
+<body class="event-client">
+<a class="skip" href="#client-camera-controls">장소 선택으로 바로가기</a>
+<main id="room" class="client-stage" aria-labelledby="room-heading">
+<h1 id="room-heading" class="sr-only">conect labo · 연결의 실험실</h1>
+<div class="scene-atmosphere" aria-hidden="true"></div>
+<div id="room-world" class="room-world">
+  <img id="room-art" class="room-art" src="images/conect-event-room.webp" alt="중앙의 원형 테이블, 매달린 지구본과 사진들, 왼쪽 서재와 오른쪽 전시 스크린이 있는 검은 연구실" width="1550" height="419" fetchpriority="high" decoding="async" draggable="false">
+  <button class="room-hotspot" data-room="about" style="--x:21%;--y:46%" type="button" aria-label="기획자 이야기"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">기획자 이야기</span></button>
+  <button class="room-hotspot" data-room="curator" style="--x:49%;--y:69%" type="button" aria-label="큐레이터 추천"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">큐레이터 추천</span></button>
+  <button class="room-hotspot" data-room="gallery" style="--x:87%;--y:44%" type="button" aria-label="공개 갤러리"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">공개 갤러리</span></button>
+  <button class="room-hotspot" data-room="workroom" style="--x:72%;--y:61%" type="button" aria-label="비공개 작업실"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">비공개 작업실</span></button>
+  <button class="room-hotspot" data-room="brand" style="--x:59%;--y:35%" type="button" aria-label="브랜드 실험실"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">브랜드 실험실</span></button>
+  <button class="room-hotspot" data-room="contact" style="--x:94%;--y:74%" type="button" aria-label="연락하기"><span class="marker" aria-hidden="true">◇</span><span class="spot-name">연락하기</span></button>
+</div>
+<div class="scene-vignette" aria-hidden="true"></div>
+</main>
+<header id="client-hud" class="client-hud">
+  <a class="client-logo" href="index.html">conect labo<small>연결의 실험실</small></a>
+  <button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="client-menu" aria-label="공간 메뉴"><span aria-hidden="true">☰</span></button>
+  <nav id="client-menu" class="client-menu" aria-label="연구실 공간">
+    <a href="about.html" data-scene="about">기획자 이야기</a><a href="curator.html" data-scene="curator">큐레이터 추천</a><a href="gallery.html" data-scene="gallery">공개 갤러리</a><a href="brand-lab.html" data-scene="brand">브랜드 실험실</a><a href="login.html?next=admin.html" data-scene="workroom">작업실</a><a href="contact.html" data-scene="contact">연락처</a>
+  </nav>
+  <div class="client-tools">
+    <label class="language-label"><span aria-hidden="true">◎</span><select id="room-language" aria-label="언어 선택"><option value="ko">KR</option><option value="ja">JP</option><option value="en">EN</option><option value="vi">VI</option><option value="zh-CN">中文</option></select></label>
+    <button id="sound-toggle" class="icon-button sound-toggle" type="button" aria-pressed="false" aria-label="사운드 켜기"><span aria-hidden="true">♫</span><span id="sound-text" class="sr-only">사운드 켜기</span></button>
+    <a id="lab-account" class="account-link" href="login.html">로그인</a>
+  </div>
+</header>
+<nav id="client-camera-controls" class="camera-controls" aria-label="탐색할 공간">
+  <span class="hud-label" aria-hidden="true">LOCATION / 01</span>
+  <button type="button" data-view="overview" aria-pressed="true"><i aria-hidden="true">◈</i><span>전체 장면</span></button>
+  <button type="button" data-view="archive" aria-pressed="false"><i aria-hidden="true">01</i><span>서재</span></button>
+  <button type="button" data-view="hub" aria-pressed="false"><i aria-hidden="true">02</i><span>중앙</span></button>
+  <button type="button" data-view="exhibit" aria-pressed="false"><i aria-hidden="true">03</i><span>전시실</span></button>
+</nav>
+<button id="client-minimap" class="client-minimap" type="button" aria-label="전체 장면 지도. 원하는 곳을 눌러 시점을 이동하세요.">
+  <img src="images/conect-event-room.webp" alt="" width="1550" height="419" draggable="false"><span id="camera-window" aria-hidden="true"></span><span class="map-caption" aria-hidden="true">ROOM MAP</span>
+</button>
+<p id="camera-hint" class="camera-hint">드래그하여 둘러보기</p>
+<section id="room-dialogue" class="room-dialogue" role="region" aria-labelledby="dialogue-title" aria-describedby="dialogue-description" data-typing="false">
+  <div class="dialogue-nameplate"><span class="nameplate-light" aria-hidden="true"></span><span id="dialogue-tag">CONECT LABO</span></div>
+  <img class="guide-portrait" src="images/profile-transparent.webp" alt="" width="1084" height="1451" decoding="async">
+  <div class="dialogue-body">
+    <button id="dialogue-close" class="dialogue-close icon-button" type="button" aria-label="대화 닫기">×</button>
+    <h2 id="dialogue-title">연구실에 오신 것을 환영합니다.</h2>
+    <p id="dialogue-description"><span id="dialogue-full"></span><span id="dialogue-typed" aria-hidden="true"></span></p>
+    <p id="dialogue-quote" class="dialogue-quote" hidden></p>
+    <div class="dialogue-actions"><button id="dialogue-back" type="button">안내 접기</button><button id="dialogue-skip" type="button" hidden>대화 즉시 표시</button><a id="dialogue-go" href="gallery.html">전시실 둘러보기 <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+<button id="dialogue-reopen" class="dialogue-reopen" type="button" hidden>연구실 안내 <span aria-hidden="true">◇</span></button>
+<div id="room-transition" class="room-transition" aria-hidden="true"><span class="transition-seal">C</span><p id="transition-text">공간으로 이동 중</p></div>
+<p id="client-announcement" class="sr-only" role="status" aria-live="polite"></p>
+<noscript><nav class="noscript-nav"><a href="about.html">자기소개</a><a href="gallery.html">공개 갤러리</a><a href="curator.html">큐레이터 추천</a><a href="brand-lab.html">브랜드 실험실</a><a href="contact.html">연락처</a></nav></noscript>
+</body>
+</html>

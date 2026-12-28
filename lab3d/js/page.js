@@ -16,8 +16,8 @@ function panel(section, open) {
     box.append(make('ul', { className: 'points' }, ...section.points.map((t) => make('li', { textContent: t }))));
   }
   if (section.contacts) {
-    const rows = pairs(section.contacts.map(([label, href, text]) => [label, href
-      ? outside(text, href) : make('span', { className: 'blank', textContent: '작성 예정' })]));
+    const rows = pairs(section.contacts.filter(([, href]) => href)
+      .map(([label, href, text]) => [label, outside(text, href)]));
     rows.className = 'contacts';
     box.append(rows);
   }
@@ -33,10 +33,7 @@ function sheetContent(section) {
   const { title, sheet } = section;
   const nodes = [];
   // Works in the gallery hall share one picture between the wall and the sheet.
-  if (section.slot && !sheet.images) {
-    nodes.push(section.image ? make('img', { src: section.image, alt: section.title })
-      : make('p', { className: 'empty', textContent: '이미지 자리' }));
-  }
+  if (section.image && !sheet.images) nodes.push(make('img', { src: section.image, alt: section.title }));
   for (const [src, alt, width, height] of sheet.images || []) {
     nodes.push(make('img', { src, alt, width, height, className: height > width ? 'tall' : '' }));
   }
@@ -65,10 +62,13 @@ export function buildPage(sections) {
   const sheet = document.getElementById('sheet');
   const body = document.getElementById('sheet-body');
 
+  // The page has a <base>, so links within it need the page's own address.
+  document.querySelector('header .mark').href = `${location.pathname}#top`;
+
   const openSheet = (index) => {
     const section = sections[index];
     if (!section?.sheet || sheet.open) return;
-    body.className = section.sheet.video ? 'film' : section.slots ? 'list' : '';
+    body.className = section.sheet.video ? 'film' : section.sheet.images || section.image ? '' : 'list';
     body.replaceChildren(...sheetContent(section));
     sheet.style.setProperty('--accent', section.accent);
     sheet.showModal();
@@ -89,7 +89,7 @@ export function buildPage(sections) {
     block.style.setProperty('--accent', section.accent);
     main.append(block);
     if (!section.menu) return;
-    const link = make('a', { href: `#${section.id}`, textContent: section.menu });
+    const link = make('a', { href: `${location.pathname}#${section.id}`, textContent: section.menu });
     link.setAttribute('aria-label', section.menuName || section.name);
     menu.append(link);
   });

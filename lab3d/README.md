@@ -1,8 +1,8 @@
-# conect labo 3D 연구실 (데모)
+# conect labo 3D 연구실
 
 스크롤로 원형 테이블(round table)을 한 바퀴 도는 포트폴리오. 빌드 과정 없이 정적 파일로 열린다.
 
-    python3 -m http.server      # 저장소 루트에서 실행한 뒤 /lab3d/ 열기
+    python3 -m http.server      # 저장소 루트에서 실행한 뒤 / 열기
 
 | 고칠 것 | 파일 |
 | --- | --- |
@@ -13,6 +13,8 @@
 | 파일 받기와 로딩 진행률 | `js/load.js` |
 | 구운 빛, 반사 | `js/room-light.js` |
 | 레이아웃과 색 | `style.css` |
+
+페이지 자체는 저장소 루트의 `index.html`이고, `<base href="lab3d/">`로 이 폴더의 파일을 쓴다. 이전 첫 화면은 `room.html`에 남아 있다.
 
 `vendor/`는 three.js r188(MIT, esbuild로 압축)과 GSAP 3.15.1(standard license) 사본이다.
 

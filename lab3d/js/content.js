@@ -192,7 +192,7 @@ export const SECTIONS = [
     id: 'contact', table: 5, menu: '연결', name: '새로운 연결', accent: '#cbb0f0', light: '#ffb98a',
     title: '새로운 연결',
     line: '함께할 다음 이야기를 기다립니다.',
-    // Put the address or number in the third place to fill a blank, for example
+    // Put the address or number in the third place to fill a blank (blanks stay hidden), for example
     // ['이메일', 'mailto:me@example.com', 'me@example.com']
     contacts: [
       ['GitHub', 'https://github.com/kimmakttung', 'github.com/kimmakttung'],
