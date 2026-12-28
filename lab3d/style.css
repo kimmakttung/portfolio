@@ -124,6 +124,7 @@ dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
 #sheet-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100%; }
 #sheet-body.film { grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); }
 .media { padding: 36px 0 36px 36px; align-self: center; }
+.media img + img { margin-top: 14px; }
 .media img { display: block; width: 100%; height: auto; }
 .media img.tall { max-height: min(620px, 76vh); object-fit: cover; object-position: 50% 40%; }
 .media video { display: block; height: min(640px, 78vh); max-width: 100%; aspect-ratio: 660 / 1310; margin: 0 auto; background: #0b0a14; }

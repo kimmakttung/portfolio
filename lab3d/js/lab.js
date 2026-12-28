@@ -17,7 +17,7 @@ const small = matchMedia('(max-width: 820px)');
 const light = small.matches || matchMedia('(pointer: coarse)').matches;   // phones: lighter effects
 
 // File sizes keep the percentage honest when the server sends no length.
-const FILES = { model: ['assets/lab.glb', 3262700], books: ['assets/books.json', 48000], room: ['assets/light_room.webp', 147292], table: ['assets/light_table.webp', 38234] };
+const FILES = { model: ['assets/lab.glb', 3268908], books: ['assets/books.json', 48000], room: ['assets/light_room.webp', 147292], table: ['assets/light_table.webp', 38234] };
 
 async function download(onProgress) {
   const total = Object.values(FILES).reduce((sum, [, size]) => sum + size, 0);
@@ -207,12 +207,16 @@ export async function createLab(sections, page, onProgress) {
   }
 
   const spotAt = new THREE.Vector3();
+  let photoLevel = 1;
   function paint(delta) {
     const breathe = still ? 1 : 1 + Math.sin(time * 1.7) * .035 + (Math.sin(time * 23) * Math.sin(time * 5.3) > .93 ? -.16 : 0);
+    // While a case is on the exhibition screen, the floating photos step back.
+    const dim = sections[active]?.screen ? .22 : 1;
+    photoLevel = still ? dim : damp(photoLevel, dim, 3, delta);
     for (const h of holograms) {
       // A photo that drifts right in front of the camera thins out.
       const near = h.photo ? THREE.MathUtils.smoothstep(h.photo.getWorldPosition(spotAt).distanceTo(camera.position), 1.4, 3.2) : 1;
-      h.material.opacity = h.opacity * breathe * near;
+      h.material.opacity = h.opacity * breathe * near * (h.photo ? photoLevel : 1);
     }
     for (const p of panels) {
       const goal = p.index === hover ? 1.7 : p.index === active ? 1.1 : .75;

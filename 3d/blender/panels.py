@@ -40,12 +40,11 @@ def art(draw, page, accent):
             a = math.radians(-90 + 120 * k)
             dot(34 * math.cos(a), 34 * math.sin(a) + 6, 46, outline=SOFT if k else INK, width=2 * S)
         dot(0, 6, 8, fill=accent)
-    elif page == 1:                     # speech bubbles
-        for x, y, w, colour in ((-92, -66, 104, SOFT), (-6, -26, 104, accent), (-70, 18, 96, INK)):
-            box = [cx + x * S, cy + y * S, cx + (x + w) * S, cy + (y + 40) * S]
-            draw.rounded_rectangle(box, 14 * S, outline=colour, width=2 * S)
-            for k in range(3):
-                dot(x + w / 2 - 16 + k * 16, y + 20, 3, fill=colour)
+    elif page == 1:                     # the real first screen: the CLARIO passport
+        shot = Image.open(OUT / "clario_passport.jpg").resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        mask = Image.new("L", shot.size)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, *shot.size), 12 * S, fill=255)
+        draw._image.paste(shot, (x0, y0), mask)
     elif page == 2:                     # a detour from the straight road, ending at a lantern
         draw.line([(cx - 130 * S, cy + 60 * S), (cx + 130 * S, cy + 60 * S)], fill=FAINT, width=3 * S)
         path = [(cx + (-110 + 2.0 * t) * S, cy + (60 - 88 * math.sin(math.pi * t / 200) ** 2) * S)

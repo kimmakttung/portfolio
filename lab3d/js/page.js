@@ -31,8 +31,7 @@ function panel(section, open) {
 
 function sheetContent({ title, sheet }) {
   const nodes = [];
-  if (sheet.image) {
-    const [src, alt, width, height] = sheet.image;
+  for (const [src, alt, width, height] of sheet.images || []) {
     nodes.push(make('img', { src, alt, width, height, className: height > width ? 'tall' : '' }));
   }
   if (sheet.video) {
