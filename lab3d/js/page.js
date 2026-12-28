@@ -4,7 +4,9 @@ const make = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
-const outside = (text, href) => make('a', { href, textContent: text, target: '_blank', rel: 'noopener' });
+const outside = (text, href) => make('a', {
+  href, textContent: text, ...(href.startsWith('https:') && { target: '_blank', rel: 'noopener' }),   // mail and phone open in place
+});
 const pairs = (rows) => make('dl', {}, ...rows.map(([key, value]) =>
   make('div', {}, make('dt', { textContent: key }), make('dd', {}, value))));
 
