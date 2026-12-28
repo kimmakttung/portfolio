@@ -20,6 +20,7 @@ Units are metres and the origin is the floor under the round table's centre.
 | `holo_photo_01`..`07` | hover; swap the picture through `photo_01`'s material |
 | `screen_surface` | swap the case image through its material's `emissiveMap` |
 | `lamp_light_01`..`03`, `lamp_glass_01`..`03` | dim together |
+| `gallery_01_surface`..`05`, `activity_01_surface`..`08` | picture slots in `gallery_hall`; swap each material's `emissiveMap` |
 | `library_ladder`, `bookshelf`, `round_table`, `lab_room` | hide or move as a whole |
 
 `blender/land_mask.png` comes from Natural Earth (public domain).

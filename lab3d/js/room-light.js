@@ -5,11 +5,12 @@ import * as THREE from 'three';
 
 const RANGE = 4 * Math.PI;                     // LIGHT_RANGE in bake.py, as irradiance
 export const spill = { value: new THREE.Color(0, 0, 0) };   // colour the screen casts
-const room = {                                 // inner size of lab_room, in metres
-  uRoomMin: { value: new THREE.Vector3(-7, 0, -6) },
-  uRoomMax: { value: new THREE.Vector3(7, 5, 6) },
-  uProbe: { value: new THREE.Vector3() },
+const vec = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
+const ZONES = {                                // inner sizes in metres, and where reflections are taken
+  room: { uRoomMin: vec(-7, 0, -6), uRoomMax: vec(7, 5, 6), uProbe: vec(0, 2.1, 0), uSpill: spill },
+  hall: { uRoomMin: vec(-3.6, 0, 6.25), uRoomMax: vec(3.6, 4.4, 29.6), uProbe: vec(0, 1.9, 17.2), uSpill: { value: new THREE.Color(0, 0, 0) } },
 };
+const hallMaterials = new Set();
 
 const boxReflection = `
   reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );
@@ -17,9 +18,9 @@ const boxReflection = `
   vec3 toWall = max( ( uRoomMax - roomPoint ) / reflectVec, ( uRoomMin - roomPoint ) / reflectVec );
   reflectVec = normalize( roomPoint + reflectVec * max( min( min( toWall.x, toWall.y ), toWall.z ), 0.0 ) - uProbe );`;
 
-function patch(material, source) {
+function patch(material, source, zone) {
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, room, { uSpill: spill });
+    Object.assign(shader.uniforms, ZONES[zone]);
     const pars = THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
       'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );', boxReflection);
     shader.fragmentShader = shader.fragmentShader
@@ -41,8 +42,8 @@ function patch(material, source) {
 }
 
 /** Give every baked mesh its light. `books` is books.json: [x, y, z, r, g, b]. */
-export function applyRoomLight(root, { roomMap, tableMap, books }) {
-  for (const map of [roomMap, tableMap]) {
+export function applyRoomLight(root, { roomMap, hallMap, tableMap, books }) {
+  for (const map of [roomMap, hallMap, tableMap]) {
     map.flipY = false;
     map.channel = 1;
     map.colorSpace = THREE.SRGBColorSpace;
@@ -55,7 +56,9 @@ export function applyRoomLight(root, { roomMap, tableMap, books }) {
       const copy = material.clone();
       copy.name = material.name;
       if (map) { copy.lightMap = map; copy.lightMapIntensity = RANGE; }
-      cache.set(id, patch(copy, source));
+      const zone = key === 'hall' ? 'hall' : 'room';
+      if (zone === 'hall') hallMaterials.add(copy);
+      cache.set(id, patch(copy, source, zone));
     }
     return cache.get(id);
   };
@@ -85,20 +88,24 @@ export function applyRoomLight(root, { roomMap, tableMap, books }) {
     } else if (mesh.geometry.attributes.color) {
       mesh.material = lit(mesh.material, 'vertex', `vec3( vColor ) * ${RANGE.toFixed(5)}`);
     } else if (mesh.geometry.attributes.uv1) {
-      let table = false;
-      mesh.traverseAncestors((p) => { table ||= p.name === 'round_table'; });
-      mesh.material = lit(mesh.material, table ? 'table' : 'room', 'lightMapIrradiance', table ? tableMap : roomMap);
+      let part = 'room';
+      mesh.traverseAncestors((p) => {
+        if (p.name === 'round_table') part = 'table';
+        if (p.name === 'gallery_hall') part = 'hall';
+      });
+      mesh.material = lit(mesh.material, part, 'lightMapIrradiance', { table: tableMap, hall: hallMap, room: roomMap }[part]);
     }
   });
 }
 
-/** Photograph the empty room once and use it for every reflection. */
-export function captureReflections(renderer, scene, hidden) {
-  const from = new THREE.Vector3(0, 2.1, 0);
-  hidden.forEach((o) => { o.visible = false; });
+/** Photograph the empty lab and the hall once and use them for every reflection. */
+export function captureReflections(renderer, scene, root, hidden) {
   const maker = new THREE.PMREMGenerator(renderer);
-  scene.environment = maker.fromScene(scene, 0, .1, 300, { size: 256, position: from }).texture;
-  room.uProbe.value.copy(from);
+  const shoot = (zone) => maker.fromScene(scene, 0, .1, 300, { size: 256, position: ZONES[zone].uProbe.value }).texture;
+  hidden.forEach((o) => { o.visible = false; });
+  const room = shoot('room'), hall = shoot('hall');
   hidden.forEach((o) => { o.visible = true; });
+  scene.environment = room;
+  hallMaterials.forEach((material) => { material.envMap = hall; material.needsUpdate = true; });
   maker.dispose();
 }

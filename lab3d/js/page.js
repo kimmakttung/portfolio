@@ -29,8 +29,14 @@ function panel(section, open) {
   return box;
 }
 
-function sheetContent({ title, sheet }) {
+function sheetContent(section) {
+  const { title, sheet } = section;
   const nodes = [];
+  // Works in the gallery hall share one picture between the wall and the sheet.
+  if (section.slot && !sheet.images) {
+    nodes.push(section.image ? make('img', { src: section.image, alt: section.title })
+      : make('p', { className: 'empty', textContent: '이미지 자리' }));
+  }
   for (const [src, alt, width, height] of sheet.images || []) {
     nodes.push(make('img', { src, alt, width, height, className: height > width ? 'tall' : '' }));
   }
@@ -40,14 +46,17 @@ function sheetContent({ title, sheet }) {
     video.setAttribute('aria-label', label);
     nodes.push(video);
   }
-  const text = make('div', { className: 'text' }, make('h2', { id: 'sheet-title', textContent: title }), pairs(sheet.facts));
+  const text = make('div', { className: 'text' }, make('h2', { id: 'sheet-title', textContent: title }));
+  if (sheet.facts) text.append(pairs(sheet.facts));
+  const parts = make('div', { className: 'parts' });
+  text.append(parts);
   for (const [heading, body] of sheet.parts) {
-    text.append(make('h3', { textContent: heading }), make('p', { textContent: body }));
+    parts.append(make('div', {}, make('h3', { textContent: heading }), make('p', { textContent: body })));
   }
   if (sheet.links) {
     text.append(make('div', { className: 'links' }, ...sheet.links.map(([label, href]) => outside(label, href))));
   }
-  return [make('div', { className: 'media' }, ...nodes), text];
+  return nodes.length ? [make('div', { className: 'media' }, ...nodes), text] : [text];
 }
 
 export function buildPage(sections) {
@@ -59,7 +68,7 @@ export function buildPage(sections) {
   const openSheet = (index) => {
     const section = sections[index];
     if (!section?.sheet || sheet.open) return;
-    body.className = section.sheet.video ? 'film' : '';
+    body.className = section.sheet.video ? 'film' : section.slots ? 'list' : '';
     body.replaceChildren(...sheetContent(section));
     sheet.style.setProperty('--accent', section.accent);
     sheet.showModal();
@@ -79,15 +88,17 @@ export function buildPage(sections) {
     block.setAttribute('aria-label', section.name);
     block.style.setProperty('--accent', section.accent);
     main.append(block);
+    if (!section.menu) return;
     const link = make('a', { href: `#${section.id}`, textContent: section.menu });
-    link.setAttribute('aria-label', section.name);
+    link.setAttribute('aria-label', section.menuName || section.name);
     menu.append(link);
   });
 
   const links = [...menu.children];
   const setActive = (index) => {
-    links.forEach((link, i) => {
-      if (i === index) link.setAttribute('aria-current', 'true');
+    const group = sections[index]?.group || sections[index]?.id;
+    links.forEach((link) => {
+      if (link.hash === `#${group}`) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
     document.documentElement.style.setProperty('--accent', sections[Math.max(index, 0)].accent);

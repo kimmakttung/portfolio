@@ -12,6 +12,7 @@ HALF_WIDTH, HALF_DEPTH, HEIGHT = 7.0, 6.0, 5.0
 CORNER = 2.2                    # how far each corner is cut off
 SIDES = 96
 OCULUS, OCULUS_DEPTH = 3.4, .4  # round recess in the ceiling, above the table
+DOOR_WIDTH, DOOR_HEIGHT = 3.84, 3.7     # opening to gallery_hall, four wall panels wide
 COVE = .22                      # lit gap between the ceiling panel and the walls
 UP = Vector((0, 0, 1))
 # Walls run counter-clockwise from the right-hand one.
@@ -82,14 +83,22 @@ def walls():
         if i in GLASS:
             continue
         a, along, inward, length = side(i)
-        mesh.face([a, a + along * length, a + along * length + UP * HEIGHT, a + UP * HEIGHT],
-                  gap, inside)
+        if i == FRONT:                  # leave the doorway open
+            side_run = (length - DOOR_WIDTH) / 2
+            parts = ((0, side_run, 0), (side_run, side_run + DOOR_WIDTH, DOOR_HEIGHT),
+                     (side_run + DOOR_WIDTH, length, 0))
+        else:
+            parts = ((0, length, 0),)
+        for low, high, base in parts:
+            mesh.face([a + along * low + UP * base, a + along * high + UP * base,
+                       a + along * high + UP * HEIGHT, a + along * low + UP * HEIGHT], gap, inside)
         count = 3 if i == RIGHT else max(2, round(length / .95))
         step = length / count
         for k in range(count):
-            start = a + along * (k * step + .006) + UP * .10
+            base = DOOR_HEIGHT if i == FRONT and 3 <= k <= 6 else .10
+            start = a + along * (k * step + .006) + UP * base
             mat, shift = (marble, (0, 0)) if i == RIGHT else (oak(), (k * .37, 0))
-            wide, tall = along * (step - .012), UP * (HEIGHT - .10)
+            wide, tall = along * (step - .012), UP * (HEIGHT - base)
             back = [start, start + wide, start + wide + tall, start + tall]
             front = [p + inward * .04 for p in back]
             mesh.face(front, mat, inside, shift)
@@ -190,7 +199,12 @@ def cove_light():
         a, along, inward, length = side(i)
         start = a + along * .1 + inward * (COVE + .03) + UP * (HEIGHT - .05)
         mesh.box(start, along * (length - .2), inward * .03, UP * .03, glow)
-        if i not in GLASS:
+        if i == FRONT:
+            run = (length - DOOR_WIDTH) / 2
+            for low in (.05, length - run + .05):
+                mesh.box(a + along * low + inward * .012 + UP * .05, along * (run - .1),
+                         inward * .012, UP * .02, glow)
+        elif i not in GLASS:
             mesh.box(a + along * .05 + inward * .012 + UP * .05, along * (length - .1),
                      inward * .012, UP * .02, glow)
     return mesh

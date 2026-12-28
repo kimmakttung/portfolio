@@ -15,11 +15,15 @@
 
 `vendor/`는 three.js r188(MIT, esbuild로 압축)과 GSAP 3.15.1(standard license) 사본이다.
 
+## 전시 복도에 그림 걸기
+
+그림을 `assets/`에 넣고 `js/content.js`에서 그 기획의 `image: ''`에 경로를 적는다(16:9 권장). 벽과 상세 화면에 함께 걸린다.
+
 ## 모델과 빛 다시 만들기
 
 `3d/blender/build.py`로 `lab.blend`를 만든 뒤:
 
-    python 3d/blender/bake.py OUT 64          # CPU 4코어에서 약 3분
+    python 3d/blender/bake.py OUT 64          # CPU 4코어에서 약 4분
     npx gltf-transform webp OUT/lab.baked.glb OUT/a.glb --quality 86
     npx gltf-transform meshopt OUT/a.glb lab3d/assets/lab.glb --level medium --quantize-color 14
 

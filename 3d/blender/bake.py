@@ -5,6 +5,7 @@
 Reads lab.blend (made by build.py) and writes:
   lab.baked.glb     same objects, plus a second UV set and vertex light
   light_room.png    light on everything that stands still
+  light_hall.png    the same for gallery_hall
   light_table.png   light on the round table, which turns in the site
   books.json        light on each book: [x, y, z, r, g, b] in three.js axes
 Light is stored as value / LIGHT_RANGE; the site multiplies it back.
@@ -24,6 +25,7 @@ SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
 LIGHT_RANGE = 4.0
 ROOM = ["lab_floor", "lab_walls", "lab_ceiling", "lab_rug", "lab_windows", "window_bench",
         "curtains", "shelf_frame", "screen_frame", "screen_console"]
+HALL = ["hall_floor", "hall_red_line", "hall_walls", "hall_doorway", "hall_ceiling", "hall_benches"]
 TABLE = ["table_top", "table_base"]
 VERTEX = ["shelf_objects", "console_vase", "ladder_body", "ladder_rail"]
 
@@ -170,6 +172,8 @@ scene = bpy.context.scene
 light((0, 0, 4.0), 470, (1, .86, .72), .5)
 for x in (-4.8, 4.8):
     light((x, -.8, 3.9), 260, (1, .8, .62), .4)
+for y in (-9.4, -17.2, -25.0):
+    light((0, y, 3.7), 180, (1, .82, .66), .4)
 world = bpy.data.worlds.new("bake_world")
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)
@@ -178,6 +182,7 @@ scene.render.engine = "CYCLES"
 scene.cycles.samples = SAMPLES
 scene.cycles.transparent_max_bounces = 16
 bake_atlas(ROOM, 1024, "light_room.png")
+bake_atlas(HALL, 1024, "light_hall.png")
 bake_atlas(TABLE, 512, "light_table.png")
 bake_vertices([bpy.data.objects[n] for n in VERTEX])
 bake_books()

@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bookshelf
 import common
 import exhibition_screen
+import gallery_hall
 import hologram_globe
 import hologram_photos
 import lab_room
@@ -21,7 +22,7 @@ import lamps
 import round_table
 
 MODELS = [lab_room, round_table, bookshelf, ladder, exhibition_screen,
-          hologram_globe, hologram_photos, lamps]
+          hologram_globe, hologram_photos, lamps, gallery_hall]
 SHOTS = {  # name: (camera position, look-at point, lens in mm)
     "lab_room": {"front": ((0, -5.7, 1.65), (0, 5, 2.0), 17),
                  "angle": ((9.5, -15.5, 15.5), (0, -.5, 1), 31)},
@@ -36,6 +37,8 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                   "angle": ((-3.6, -4.8, 2.1), (0, 0, 2.2), 18)},
     "lamps": {"front": ((-3.6, -.9, 1.65), (-4.9, 4.4, 2.3), 27),
               "angle": ((3.2, .7, 1.65), (5.5, -4.2, 2.1), 24)},
+    "gallery_hall": {"front": ((.9, -7.2, 1.75), (-.3, -26, 1.8), 20),
+                     "angle": ((1.9, -8.3, 1.8), (-3.6, -9.8, 1.95), 20)},
     "lab_full": {"front": ((0, -5.85, 2.3), (0, 5.5, 2.2), 15),
                  "angle": ((4.9, -4.6, 2.6), (-3.1, 3.3, 1.9), 15)},
 }
@@ -83,6 +86,8 @@ def preview(name):
         light((x, -.8, 3.9), 260, (1, .8, .62), .4, reflected=False)
     if name != "lab_room":      # soft fill so close-ups show the shaded side
         light((-2.2, -4.7, 1.3), 50, (1, .84, .7), .6, reflected=False)
+    for y in (-9.4, -17.2, -25.0):
+        light((0, y, 3.7), 180, (1, .82, .66), .4, reflected=False)
     world = bpy.data.worlds.new("preview_world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)
