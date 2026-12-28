@@ -8,7 +8,7 @@ export const spill = { value: new THREE.Color(0, 0, 0) };   // colour the screen
 const vec = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
 const ZONES = {                                // inner sizes in metres, and where reflections are taken
   room: { uRoomMin: vec(-7, 0, -6), uRoomMax: vec(7, 5, 6), uProbe: vec(0, 2.1, 0), uSpill: spill },
-  hall: { uRoomMin: vec(-3.6, 0, 6.25), uRoomMax: vec(3.6, 4.4, 29.6), uProbe: vec(0, 1.9, 17.2), uSpill: { value: new THREE.Color(0, 0, 0) } },
+  hall: { uRoomMin: vec(-12, 0, 6.25), uRoomMax: vec(12, 10, 56), uProbe: vec(0, 3.2, 25), uSpill: { value: new THREE.Color(0, 0, 0) } },
 };
 const hallMaterials = new Set();
 

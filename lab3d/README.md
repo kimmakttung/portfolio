@@ -7,7 +7,7 @@
 | 고칠 것 | 파일 |
 | --- | --- |
 | 문구, 칩, 상세 시트, 연락처 빈칸 | `js/content.js` |
-| 카메라가 멈추는 자리 (`phone`은 휴대폰용) | `js/path.js` |
+| 카메라가 멈추는 자리와 날아가는 길 (`via` 지나는 곳, `roll` 기울기, `phone`은 휴대폰용) | `js/path.js` |
 | 장면, 스크롤, 클릭, 화질 자동 조절 | `js/lab.js` |
 | 홀로그램 화면(hologram screen)의 위치와 유리 효과 | `js/holo.js` |
 | 구운 빛, 반사 | `js/room-light.js` |
@@ -15,9 +15,9 @@
 
 `vendor/`는 three.js r188(MIT, esbuild로 압축)과 GSAP 3.15.1(standard license) 사본이다.
 
-## 전시 복도에 그림 걸기
+## 전시관(gallery hall)에 그림 걸기
 
-그림을 `assets/`에 넣고 `js/content.js`에서 그 기획의 `image: ''`에 경로를 적는다(16:9 권장). 벽과 상세 화면에 함께 걸린다.
+그림을 `assets/`에 넣고 `js/content.js`에서 그 기획의 `image: ''`에 경로를 적는다(16:9 권장). 전시관과 상세 화면에 함께 걸린다. 액자를 옮기려면 `3d/blender/gallery_hall.py`와 `js/path.js`의 `PICTURES`를 같이 바꾼다.
 
 ## 모델과 빛 다시 만들기
 

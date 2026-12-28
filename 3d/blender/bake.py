@@ -25,7 +25,7 @@ SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
 LIGHT_RANGE = 4.0
 ROOM = ["lab_floor", "lab_walls", "lab_ceiling", "lab_rug", "lab_windows", "window_bench",
         "curtains", "shelf_frame", "screen_frame", "screen_console"]
-HALL = ["hall_floor", "hall_red_line", "hall_walls", "hall_doorway", "hall_ceiling", "hall_benches"]
+HALL = ["hall_floor", "hall_red_line", "hall_walls", "hall_doorway", "hall_ceiling", "hall_furniture", "hall_window"]
 TABLE = ["table_top", "table_base"]
 VERTEX = ["shelf_objects", "console_vase", "ladder_body", "ladder_rail"]
 
@@ -172,8 +172,8 @@ scene = bpy.context.scene
 light((0, 0, 4.0), 470, (1, .86, .72), .5)
 for x in (-4.8, 4.8):
     light((x, -.8, 3.9), 260, (1, .8, .62), .4)
-for y in (-9.4, -17.2, -25.0):
-    light((0, y, 3.7), 180, (1, .82, .66), .4)
+for x, y in ((-5, -13), (5, -20), (-5, -27), (5, -34), (-5, -41), (4, -49)):
+    light((x, y, 8.6), 420, (1, .82, .66), .5)
 world = bpy.data.worlds.new("bake_world")
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)

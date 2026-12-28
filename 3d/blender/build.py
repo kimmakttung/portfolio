@@ -37,8 +37,8 @@ SHOTS = {  # name: (camera position, look-at point, lens in mm)
                   "angle": ((-3.6, -4.8, 2.1), (0, 0, 2.2), 18)},
     "lamps": {"front": ((-3.6, -.9, 1.65), (-4.9, 4.4, 2.3), 27),
               "angle": ((3.2, .7, 1.65), (5.5, -4.2, 2.1), 24)},
-    "gallery_hall": {"front": ((.9, -7.2, 1.75), (-.3, -26, 1.8), 20),
-                     "angle": ((1.9, -8.3, 1.8), (-3.6, -9.8, 1.95), 20)},
+    "gallery_hall": {"front": ((1.5, -7.6, 6.6), (-.6, -34, 2.6), 17),
+                     "angle": ((-9.5, -50, 3.4), (3, -26, 3.6), 17)},
     "lab_full": {"front": ((0, -5.85, 2.3), (0, 5.5, 2.2), 15),
                  "angle": ((4.9, -4.6, 2.6), (-3.1, 3.3, 1.9), 15)},
 }
@@ -86,8 +86,8 @@ def preview(name):
         light((x, -.8, 3.9), 260, (1, .8, .62), .4, reflected=False)
     if name != "lab_room":      # soft fill so close-ups show the shaded side
         light((-2.2, -4.7, 1.3), 50, (1, .84, .7), .6, reflected=False)
-    for y in (-9.4, -17.2, -25.0):
-        light((0, y, 3.7), 180, (1, .82, .66), .4, reflected=False)
+    for x, y in ((-5, -13), (5, -20), (-5, -27), (5, -34), (-5, -41), (4, -49)):
+        light((x, y, 8.6), 420, (1, .82, .66), .5, reflected=False)
     world = bpy.data.worlds.new("preview_world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.02, .017, .016, 1)

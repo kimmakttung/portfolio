@@ -17,7 +17,7 @@ const small = matchMedia('(max-width: 820px)');
 const light = small.matches || matchMedia('(pointer: coarse)').matches;   // phones: lighter effects
 
 // File sizes keep the percentage honest when the server sends no length.
-const FILES = { model: ['assets/lab.glb', 3361428], books: ['assets/books.json', 47676], room: ['assets/light_room.webp', 174172], hall: ['assets/light_hall.webp', 50218], table: ['assets/light_table.webp', 41202] };
+const FILES = { model: ['assets/lab.glb', 3537208], books: ['assets/books.json', 47615], room: ['assets/light_room.webp', 173654], hall: ['assets/light_hall.webp', 77582], table: ['assets/light_table.webp', 40684] };
 
 async function download(onProgress) {
   const total = Object.values(FILES).reduce((sum, [, size]) => sum + size, 0);
@@ -117,6 +117,17 @@ export async function createLab(sections, page, onProgress) {
   const hall = get('gallery_hall'), table = get('round_table'), globe = get('globe_spin'), photos = get('hologram_photos');
   root.traverse((o) => { if (o.isLight) o.visible = false; });    // their light is in the bake
 
+  // The hall's many lines of light would drown it in bloom at full strength.
+  const calm = new Map();
+  hall.traverse((mesh) => {
+    if (!mesh.isMesh || !/^(cove|ring)_light_glow/.test(mesh.material.name)) return;
+    if (!calm.has(mesh.material)) {
+      const material = mesh.material.clone();
+      material.emissiveIntensity *= .3;
+      calm.set(mesh.material, material);
+    }
+    mesh.material = calm.get(mesh.material);
+  });
   applyRoomLight(root, { roomMap, hallMap, tableMap, books });
   captureReflections(renderer, scene, root, [table, get('hologram_globe'), photos]);
   scene.environmentIntensity = 1;
@@ -233,7 +244,7 @@ export async function createLab(sections, page, onProgress) {
   }
 
   /* Scroll */
-  const { steps, timing } = poses(small.matches);
+  const { steps, timing, track } = poses(small.matches);
   small.addEventListener('change', () => location.reload());
   const pose = { ...steps[0] };
   const pointer = { x: 0, y: 0, px: 0, py: 0 };
@@ -255,6 +266,7 @@ export async function createLab(sections, page, onProgress) {
       eye.position.z += dx / far * lean;
     }
     eye.lookAt(at.x, at.y, at.z);
+    eye.rotateZ(degToRad(at.roll));
     eye.fov = Math.min(at.fov + tall * 20, 86);
     eye.aspect = aspect;
     eye.setViewOffset(view.w, view.h, -view.right * view.w, view.up * view.h, view.w, view.h);
@@ -332,24 +344,19 @@ export async function createLab(sections, page, onProgress) {
     // Section heights and the camera's timeline share one timing (path.js), in screens.
     page.blocks.forEach((block, i) => { block.style.height = `${(timing[i].hold + (timing[i + 1]?.travel ?? 1)) * 100}vh`; });
     timeline = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-    steps.forEach((step, i) => {
-      const lift = i % 2 === 1;
-      if (i > 0) timeline.to(pose, { ...step, duration: timing[Math.ceil(i / 2)].travel / 2, ease: lift ? 'sine.in' : 'sine.out' });
-      if (lift) return;
-      // While a panel is being read the camera keeps drifting a little.
-      const drift = i === 0 || i === steps.length - 1 ? 0 : 1;
-      timeline.to(pose, {
-        angle: step.angle - drift * 1.5, spin: step.spin - (step.radius ? drift * 1.5 : 0),
-        cz: step.cz + (step.radius ? 0 : drift * .22), duration: timing[i / 2].hold,
-      });
-    });
+    track.forEach(({ pose: to, duration }) => timeline.to(pose, { ...to, duration }));
     ScrollTrigger.create({
       animation: timeline, trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: light ? 1.1 : .9,
     });
+    // Scroll position `later` screens after the camera sets off from stop i.
+    const gone = (i, later) => {
+      const block = page.blocks[i], { hold } = timing[i];
+      return block.offsetTop + block.offsetHeight * (hold + later) / (hold + timing[i + 1].travel);
+    };
     page.blocks.forEach((block, i) => {
       const screen = holo.screens[i];
       if (i > 0) gsap.fromTo(screen, { enter: 0 }, { enter: 1, ease: 'none', scrollTrigger: { trigger: block, start: 'top 38%', end: 'top 2%', scrub: .4 } });
-      if (i < page.blocks.length - 1) gsap.fromTo(screen, { leave: 0 }, { leave: 1, ease: 'none', scrollTrigger: { trigger: block, start: 'bottom 98%', end: 'bottom 72%', scrub: .4 } });
+      if (i < page.blocks.length - 1) gsap.fromTo(screen, { leave: 0 }, { leave: 1, ease: 'none', scrollTrigger: { start: () => gone(i, .02), end: () => gone(i, .28), scrub: .4 } });
     });
     page.blocks.forEach((block, i) => ScrollTrigger.create({
       trigger: block, start: 'top 50%', end: 'bottom 50%', onToggle: ({ isActive }) => { if (isActive) setActive(i - 1); },

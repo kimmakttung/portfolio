@@ -12,7 +12,7 @@ HALF_WIDTH, HALF_DEPTH, HEIGHT = 7.0, 6.0, 5.0
 CORNER = 2.2                    # how far each corner is cut off
 SIDES = 96
 OCULUS, OCULUS_DEPTH = 3.4, .4  # round recess in the ceiling, above the table
-DOOR_WIDTH, DOOR_HEIGHT = 3.84, 3.7     # opening to gallery_hall, four wall panels wide
+DOOR_WIDTH, DOOR_HEIGHT = 5.76, 4.2     # opening to gallery_hall, six wall panels wide
 COVE = .22                      # lit gap between the ceiling panel and the walls
 UP = Vector((0, 0, 1))
 # Walls run counter-clockwise from the right-hand one.
@@ -95,7 +95,7 @@ def walls():
         count = 3 if i == RIGHT else max(2, round(length / .95))
         step = length / count
         for k in range(count):
-            base = DOOR_HEIGHT if i == FRONT and 3 <= k <= 6 else .10
+            base = DOOR_HEIGHT if i == FRONT and 2 <= k <= 7 else .10
             start = a + along * (k * step + .006) + UP * base
             mat, shift = (marble, (0, 0)) if i == RIGHT else (oak(), (k * .37, 0))
             wide, tall = along * (step - .012), UP * (HEIGHT - base)
@@ -230,11 +230,13 @@ def city():
     roof = material("city_roof", "#0b0c10", 1)
     beacon = material("city_beacon_red", "#ff2a2a", 1, glow=6)
     pick, mesh = random.Random(11), MeshBuilder()
-    for distance, count, low, high in ((80, 10, -44, -22), (130, 22, -42, -12),
-                                       (190, 34, -32, 4), (250, 48, -24, 22)):
+    for distance, count, low, high in ((80, 17, -44, -22), (130, 37, -42, -12),
+                                       (190, 58, -32, 4), (250, 80, -24, 22)):
         for k in range(count):
-            angle = math.radians(-15 + 210 * (k + pick.uniform(.2, .8)) / count)
+            angle = math.radians(-15 + 360 * (k + pick.uniform(.2, .8)) / count)
             far = distance * pick.uniform(.9, 1.15)
+            if math.sin(angle) < -.26:      # leave room for gallery_hall on the entrance side
+                far += 45
             wide, deep = pick.uniform(11, 22), pick.uniform(11, 22)
             turn = pick.uniform(-.3, .3)
             x = Vector((math.cos(turn), math.sin(turn), 0)) * wide
@@ -258,10 +260,10 @@ def city():
 
 def sky():
     night = material("night_sky", "#000000", 1, glow=1.0, texture="night_sky.jpg")
-    mesh, steps, radius = MeshBuilder(), 24, 320
+    mesh, steps, radius = MeshBuilder(), 48, 340
     for k in range(steps):
         a, b = (Vector((math.cos(t), math.sin(t), 0)) * radius for t in
-                (math.radians(-25 + 230 * n / steps) for n in (k, k + 1)))
+                (math.radians(360 * n / steps) for n in (k, k + 1)))
         mesh.face([a - UP * 90, b - UP * 90, b + UP * 160, a + UP * 160], night, Vector((0, 0, 0)),
                   uvs=[(0, .002), (1, .002), (1, .998), (0, .998)])
     return mesh
