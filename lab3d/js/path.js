@@ -30,7 +30,7 @@ const piece = (n, { swing = 0, height, ...more }) => {
   return {
     at: place(7.2), height, look: [x - nz * .7, y, z + nx * .7], fov: 52, hold: 1, travel: 1.5,
     drift: [-nz * .5 - nx * .2, nx * .5 - nz * .2, .05],
-    phone: { at: place(8), look: [x, y, z], fov: 66, drift: [-nx * .12, -nz * .12, 0] },
+    phone: { at: place(8), look: [x, y, z], fov: 66, drift: [-nx * .06, -nz * .06, 0] },
     ...more,
   };
 };
@@ -58,7 +58,7 @@ export const STOPS = [
   piece(5, { swing: 12, height: 2.0, via: [                                         // through the second ring
     { ...RINGS[1], look: [-1.4, 3.2, 42], fov: 76, roll: -11 }] }),
   { at: [1, 38.2], height: 2.3, look: [2.4, 2.85, 50.5], fov: 61, travel: 1.5, drift: [.5, .2, .05],
-    phone: { at: [1, 38.6], look: [1, 2.85, 50.5], fov: 66, drift: [0, .12, 0] }, via: [
+    phone: { at: [1, 38.6], look: [1, 2.85, 50.5], fov: 66, drift: [0, .06, 0] }, via: [
       { at: [1.6, 35.6], height: .9, look: [1.5, 4.2, 52], fov: 74, roll: 8 }] },   // the arc before the city
   { at: [0, 10.8], height: 2.1, look: [0, 2.1, 0], fov: 56, turn: 4, hold: .5, travel: 3, via: [  // back over everything
     { at: [2.6, 43.4], height: 5.2, look: [9.5, 4.0, 36], fov: 70, roll: 10 },
@@ -106,8 +106,9 @@ function flight(knots) {
  * steps   stop 0, half-way, stop 1, half-way, ... (for still views and panel places)
  * timing  hold and travel of each stop, in screens of scrolling
  * track   the whole walk as straight pieces: { pose, duration }
+ * `low` is for windows under 480 px high.
  */
-export function poses(phone) {
+export function poses(phone, low) {
   const stops = STOPS.map((stop) => (phone ? { ...stop, ...stop.phone } : stop));
   const timing = stops.map((stop, i) => ({ hold: stop.hold ?? 1.2, travel: i ? stop.travel ?? 1 : 0 }));
   let angle = 0, spin = 0;
@@ -144,8 +145,9 @@ export function poses(phone) {
     steps.push(to);
     // While a panel is being read the camera keeps drifting a little.
     from = { ...to };
-    if (stop.drift) { from.cx += stop.drift[0]; from.cz += stop.drift[1]; from.height += stop.drift[2]; }
-    else if (i > 0 && !stop.at) { from.angle -= 1.5; from.spin -= 1.5; }
+    const much = low ? .1 : 1;                  // on a phone held sideways the panel has no room to slide
+    if (stop.drift) { from.cx += stop.drift[0] * much; from.cz += stop.drift[1] * much; from.height += stop.drift[2] * much; }
+    else if (i > 0 && !stop.at) { from.angle -= 1.5 * much; from.spin -= 1.5 * much; }
     track.push({ pose: from, duration: hold });
   });
   return { steps, timing, track };

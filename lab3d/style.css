@@ -17,6 +17,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
 #lab { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
+.ruler { position: fixed; top: 0; left: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; }
 .shade {
   position: fixed; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, #0b0a0ae0 0, #0b0a0a8c 26%, #0b0a0a00 52%),
@@ -162,12 +163,12 @@ dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
   .points li { padding: 5px 12px; }
   .more { margin-top: 20px; }
   .contacts { margin-top: 18px; gap: 8px; }
-  .holo .panel, .holo .hero .panel { width: calc(100vw - 32px); max-width: 520px; padding: 20px 20px 22px; }
+  .holo .panel, .holo .hero .panel { width: calc(100vw - 44px); max-width: 520px; padding: 20px 20px 22px; }
   .holo h1 { font-size: clamp(27px, 8vw, 40px); }
   .holo h2 { font-size: clamp(29px, 8.4vw, 40px); }
   .holo .hint { margin-top: 12px; }
   .holo .shade { background: linear-gradient(0deg, #0b0a0acc 0, #0b0a0a00 50%), linear-gradient(180deg, #0b0a0a99 0, #0b0a0a00 14%); }
-  dialog { width: calc(100vw - 20px); height: 90%; background: linear-gradient(160deg, #0b1a26f5, #070c12f7 60%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog { inset: 0 0 auto; margin: 12px auto; width: calc(100vw - 20px); height: calc(var(--safe, 100svh) - 24px); background: linear-gradient(160deg, #0b1a26f5, #070c12f7 60%); -webkit-backdrop-filter: none; backdrop-filter: none; }
   #sheet-body, #sheet-body.film { display: block; }
   .media { padding: 0; }
 .media img.tall { max-height: 52vh; }
