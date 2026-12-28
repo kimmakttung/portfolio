@@ -57,7 +57,7 @@ export const STOPS = [
     { at: [-1.6, 23.0], height: 7.9, look: [2.4, 1.6, 36], fov: 70, roll: 9 }] }),
   piece(5, { swing: 12, height: 2.0, via: [                                         // through the second ring
     { ...RINGS[1], look: [-1.4, 3.2, 42], fov: 76, roll: -11 }] }),
-  { at: [1, 38.2], height: 2.3, look: [3.0, 2.85, 50.5], fov: 60, travel: 1.5, drift: [.5, .2, .05],
+  { at: [1, 38.2], height: 2.3, look: [2.4, 2.85, 50.5], fov: 61, travel: 1.5, drift: [.5, .2, .05],
     phone: { at: [1, 38.6], look: [1, 2.85, 50.5], fov: 66, drift: [0, .12, 0] }, via: [
       { at: [1.6, 35.6], height: .9, look: [1.5, 4.2, 52], fov: 74, roll: 8 }] },   // the arc before the city
   { at: [0, 10.8], height: 2.1, look: [0, 2.1, 0], fov: 56, turn: 4, hold: .5, travel: 3, via: [  // back over everything
