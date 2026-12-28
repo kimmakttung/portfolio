@@ -196,7 +196,7 @@ export const SECTIONS = [
     // ['이메일', 'mailto:me@example.com', 'me@example.com']
     contacts: [
       ['GitHub', 'https://github.com/kimmakttung', 'github.com/kimmakttung'],
-      ['이메일', '', ''],
+      ['이메일', 'mailto:k89313360@gmail.com', 'k89313360@gmail.com'],
       ['전화번호', '', ''],
     ],
   },
