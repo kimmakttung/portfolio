@@ -1,4 +1,6 @@
 // Builds the menu, the section panels and the detail sheet from content.js.
+import { t } from './language.js';
+
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -85,22 +87,22 @@ function summaryContent(summary, sections, open) {
         make('h2', { id: 'sheet-title', textContent: summary.name }),
         make('p', { textContent: summary.line }),
         make('ul', { className: 'points' }, ...summary.facts.map((fact) => make('li', { textContent: fact }))))),
-    make('h3', { textContent: '대표작' }),
+    make('h3', { textContent: t('대표작') }),
     make('div', { className: 'works' }, ...summary.works.map(({ id, image, text, facts }) => {
       const { name, accent } = sections[find(id)];
       const card = make('article', {},
-        make('img', { src: image, alt: `${name} 화면`, width: 1440, height: 810 }),
+        make('img', { src: image, alt: t('{name} 화면', { name }), width: 1440, height: 810 }),
         make('h4', { textContent: name }), make('p', { textContent: text }), pairs(facts),
-        story(id, `${name} 이야기 보기`, 'link'));
+        story(id, t('{name} 이야기 보기', { name }), 'link'));
       card.style.setProperty('--accent', accent);
       return card;
     })),
     make('div', { className: 'rest' },
-      make('div', {}, make('h3', { textContent: '그 밖의 기획' }),
+      make('div', {}, make('h3', { textContent: t('그 밖의 기획') }),
         make('ul', {}, ...summary.others.map(([id, text]) => make('li', {}, story(id, sections[find(id)].name, 'link'), make('span', { textContent: text }))))),
-      make('div', {}, make('h3', { textContent: '수상' }),
+      make('div', {}, make('h3', { textContent: t('수상') }),
         make('p', { textContent: summary.award[0] }), make('p', { className: 'small', textContent: summary.award[1] }),
-        make('h3', { textContent: '연락처' }),
+        make('h3', { textContent: t('연락처') }),
         pairs(contacts.map(([label, href, text]) => [label, outside(text, href)])))),
   ];
 }
@@ -112,7 +114,7 @@ export function buildPage(sections, summary) {
   const body = document.getElementById('sheet-body');
 
   // The page has a <base>, so links within it need the page's own address.
-  document.querySelector('header .mark').href = `${location.pathname}#top`;
+  document.querySelector('header .mark').href = `${location.pathname}${location.search}#top`;
 
   const close = document.getElementById('sheet-close');
   const address = (hash) => history.replaceState(null, '', location.pathname + location.search + hash);
@@ -121,8 +123,8 @@ export function buildPage(sections, summary) {
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
     document.documentElement.style.overflow = 'hidden';
-    close.textContent = inside === 'story' ? '요약으로' : '닫기';
-    close.setAttribute('aria-label', inside === 'story' ? '요약으로 돌아가기' : '상세 닫기');
+    close.textContent = t(inside === 'story' ? '요약으로' : '닫기');
+    close.setAttribute('aria-label', t(inside === 'story' ? '요약으로 돌아가기' : '상세 닫기'));
   };
   const openSummary = () => {
     if (sheet.open && inside !== 'story') return;
@@ -163,7 +165,7 @@ export function buildPage(sections, summary) {
     block.style.setProperty('--accent', section.accent);
     main.append(block);
     if (!section.menu) return;
-    const link = make('a', { href: `${location.pathname}#${section.id}`, textContent: section.menu });
+    const link = make('a', { href: `${location.pathname}${location.search}#${section.id}`, textContent: section.menu });
     link.setAttribute('aria-label', section.menuName || section.name);
     menu.append(link);
   });
