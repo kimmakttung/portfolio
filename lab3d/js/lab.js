@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { applyRoomLight, captureReflections, glowOnly, spill } from './room-light.js';
 import { createHoloScreens } from './holo.js';
 import { PICTURES, poses } from './path.js';
+import { FACE as face, lang } from './language.js';
 
 const { gsap, ScrollTrigger } = window;
 const { damp, degToRad } = THREE.MathUtils;
@@ -32,7 +33,6 @@ async function titleCard({ title, kind, accent = '#c9a27a' }, big) {
   canvas.height = canvas.width * 9 / 16;
   const pen = canvas.getContext('2d');
   pen.scale(canvas.width / 960, canvas.width / 960);
-  const face = '"Pretendard Variable", Pretendard, sans-serif';
   await Promise.race([
     Promise.all([document.fonts.load(`700 60px ${face}`, title), document.fonts.load(`500 30px ${face}`, kind)]),
     new Promise((done) => setTimeout(done, 2500)),
@@ -47,10 +47,17 @@ async function titleCard({ title, kind, accent = '#c9a27a' }, big) {
   pen.fillText(kind, 70, 104);
   pen.fillStyle = '#f4efe9';
   pen.font = `700 84px ${face}`;
+  // Japanese has no spaces to break at, so it breaks between words the browser finds.
+  const words = lang === 'ja' && window.Intl?.Segmenter
+    ? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(title)].map(({ segment }) => segment)
+      .reduce((all, word) => (all.length && /^[・、。）」]/.test(word) ? all[all.length - 1] += word : all.push(word), all), [])
+    : title.split(/(?<= )/);
+  const widest = Math.max(...words.map((word) => pen.measureText(word.trim()).width));
+  if (widest > 820) pen.font = `700 ${84 * 820 / widest}px ${face}`;
   const lines = [''];
-  for (const word of title.split(' ')) {
-    const longer = `${lines.at(-1)} ${word}`.trim();
-    if (pen.measureText(longer).width > 820) lines.push(word); else lines[lines.length - 1] = longer;
+  for (const word of words) {
+    const longer = lines.at(-1) + word;
+    if (lines.at(-1) && pen.measureText(longer.trim()).width > 820) lines.push(word); else lines[lines.length - 1] = longer;
   }
   lines.forEach((line, i) => pen.fillText(line, 70, 468 - (lines.length - 1 - i) * 100));
   return new THREE.CanvasTexture(canvas);
@@ -155,6 +162,7 @@ export async function createLab(sections, page, download, onProgress) {
 
   /* Table menu: panel n sits at -90 + 72n degrees; n = 0 is 기획자 이야기 */
   const panels = [];
+  if (lang !== 'ko') await (await import('./panels.js')).rewordTable(get, renderer);
   sections.forEach((section, index) => {
     if (!section.table) return;
     get(`table_panel_0${section.table}`).traverse((mesh) => {

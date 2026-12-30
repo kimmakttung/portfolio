@@ -57,6 +57,25 @@ nav a::after {
 }
 nav a[aria-current]::after { transform: none; }
 
+.language {
+  order: 2; position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -12px;
+  border-radius: 50%; background: #0b1722b3; outline: 1px solid #8cc8ff66; outline-offset: -5px; font-size: 14px; font-weight: 600;
+}
+.language:hover { background: #1d3a52cc; }
+.language:focus-within { outline: 2px solid var(--accent); }
+.language select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.language option { color: #14110f; background: #fff; }
+@media (min-width: 821px) and (max-width: 1000px) { header { gap: 12px; } nav { gap: 0; } nav a { padding: 0 7px; font-size: 14px; } }
+header .summary-link, nav a { white-space: nowrap; }
+html.wait #loader > * { visibility: hidden; }
+
+/* Other scripts: Japanese breaks between words, Devanagari needs taller lines and no tight spacing */
+:lang(ja) body { font-family: "Pretendard JP Variable", "Hiragino Sans", "Noto Sans JP", sans-serif; word-break: normal; line-break: strict; }
+:lang(ja) :is(h1, h2, .line, .works h4) { word-break: auto-phrase; }
+:lang(en) body { word-break: normal; }
+:lang(ne) body { font-family: "Pretendard Variable", "Noto Sans Devanagari Variable", "Kohinoor Devanagari", sans-serif; word-break: normal; }
+:lang(ne) :is(h1, h2) { letter-spacing: 0; line-height: 1.32; }
+
 /* Sections: tall blocks to scroll through, each with a pinned panel */
 main { position: relative; z-index: 2; pointer-events: none; }
 section { height: 220vh; }                    /* js/lab.js sets the exact heights */
@@ -211,6 +230,7 @@ header nav { margin-left: auto; }
   .more { margin-top: 20px; }
   .contacts { margin-top: 18px; gap: 8px; }
   .holo .panel, .holo .hero .panel { width: calc(100vw - 44px); max-width: 520px; padding: 20px 20px 22px; }
+  .language { width: 40px; margin: 0; }
   .holo h1 { font-size: clamp(27px, 8vw, 40px); }
   .holo h2 { font-size: clamp(29px, 8.4vw, 40px); }
   .holo .hint { margin-top: 12px; }
@@ -221,6 +241,7 @@ header nav { margin-left: auto; }
 .media img.tall { max-height: 52vh; }
   .media video { height: 62vh; }
   .text { padding: 28px 22px 48px; }
+  .film .text h2, .text:first-child h2 { padding-right: 66px; }
   header { gap: 8px; }
   header .mark { font-size: 17px; }
   header .summary-link { margin: 0; padding: 0 14px; }
@@ -238,6 +259,12 @@ header nav { margin-left: auto; }
   .summary article > p { margin-top: 10px; }
   .summary .rest li { display: block; padding-bottom: 8px; }
   .summary .rest .link { display: block; }
+}
+@media (max-width: 430px) {
+  header { gap: 5px; }
+  header .mark { font-size: 15px; }
+  header .summary-link { padding: 0 12px; font-size: 13px; }
+  nav a { width: 17px; }
 }
 @media (max-height: 560px) and (min-width: 821px) { h1, h2 { font-size: 34px; } .more { margin-top: 16px; } }
 
