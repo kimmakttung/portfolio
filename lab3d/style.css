@@ -183,7 +183,7 @@ header nav { margin-left: auto; }
 .summary dl div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; }
 .summary dd { font-size: 15px; font-weight: 600; }
 .summary ul:not(.points) { list-style: none; }
-.summary .rest li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); align-items: baseline; font-size: 15px; line-height: 1.5; }
+.summary .rest li { display: grid; grid-template-columns: 9.4em minmax(0, 1fr); gap: 0 8px; align-items: baseline; font-size: 15px; line-height: 1.5; }
 .summary .link {
   justify-self: start; min-height: 36px; padding: 0; text-align: left; font-size: 15px; font-weight: 600;
   text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px;
