@@ -58,7 +58,43 @@ function sheetContent(section) {
   return nodes.length ? [make('div', { className: 'media' }, ...nodes), text] : [text];
 }
 
-export function buildPage(sections) {
+function summaryContent(summary, sections, open) {
+  const find = (id) => sections.findIndex((section) => section.id === id);
+  const story = (id, text, className) => {
+    const button = make('button', { type: 'button', className, textContent: text });
+    button.addEventListener('click', () => open(find(id)));
+    return button;
+  };
+  const [src, alt] = summary.photo;
+  const contacts = sections.find((section) => section.contacts).contacts.filter(([, href]) => href);
+  return [
+    make('div', { className: 'who' },
+      make('img', { src, alt, width: 240, height: 240 }),
+      make('div', {},
+        make('h2', { id: 'sheet-title', textContent: summary.name }),
+        make('p', { textContent: summary.line }),
+        make('ul', { className: 'points' }, ...summary.facts.map((fact) => make('li', { textContent: fact }))))),
+    make('h3', { textContent: '대표작' }),
+    make('div', { className: 'works' }, ...summary.works.map(({ id, image, text, facts }) => {
+      const { name, accent } = sections[find(id)];
+      const card = make('article', {},
+        make('img', { src: image, alt: `${name} 화면`, width: 1440, height: 810 }),
+        make('h4', { textContent: name }), make('p', { textContent: text }), pairs(facts),
+        story(id, `${name} 이야기 보기`, 'link'));
+      card.style.setProperty('--accent', accent);
+      return card;
+    })),
+    make('div', { className: 'rest' },
+      make('div', {}, make('h3', { textContent: '그 밖의 기획' }),
+        make('ul', {}, ...summary.others.map(([id, text]) => make('li', {}, story(id, sections[find(id)].name, 'link'), make('span', { textContent: text }))))),
+      make('div', {}, make('h3', { textContent: '수상' }),
+        make('p', { textContent: summary.award[0] }), make('p', { className: 'small', textContent: summary.award[1] }),
+        make('h3', { textContent: '연락처' }),
+        pairs(contacts.map(([label, href, text]) => [label, outside(text, href)])))),
+  ];
+}
+
+export function buildPage(sections, summary) {
   const main = document.querySelector('main');
   const menu = document.getElementById('menu');
   const sheet = document.getElementById('sheet');
@@ -67,19 +103,44 @@ export function buildPage(sections) {
   // The page has a <base>, so links within it need the page's own address.
   document.querySelector('header .mark').href = `${location.pathname}#top`;
 
+  const close = document.getElementById('sheet-close');
+  const address = (hash) => history.replaceState(null, '', location.pathname + location.search + hash);
+  let inside = '';                              // 'summary', or 'story' when opened from the summary
+  const show = () => {
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+    document.documentElement.style.overflow = 'hidden';
+    close.textContent = inside === 'story' ? '요약으로' : '닫기';
+    close.setAttribute('aria-label', inside === 'story' ? '요약으로 돌아가기' : '상세 닫기');
+  };
+  const openSummary = () => {
+    if (sheet.open && inside !== 'story') return;
+    inside = 'summary';
+    body.className = 'summary';
+    body.replaceChildren(...summaryContent(summary, sections, openSheet));
+    sheet.style.setProperty('--accent', sections[0].accent);
+    address('#summary');
+    show();
+  };
   const openSheet = (index) => {
     const section = sections[index];
-    if (!section?.sheet || sheet.open) return;
+    if (!section?.sheet || (sheet.open && inside !== 'summary')) return;
+    inside = inside === 'summary' ? 'story' : '';
     body.className = section.sheet.video ? 'film' : section.sheet.images || section.image ? '' : 'list';
     body.replaceChildren(...sheetContent(section));
     sheet.style.setProperty('--accent', section.accent);
-    sheet.showModal();
-    sheet.scrollTop = 0;
-    document.documentElement.style.overflow = 'hidden';
+    show();
   };
-  document.getElementById('sheet-close').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); });
+  const leave = () => { if (inside === 'story') openSummary(); else sheet.close(); };
+  close.addEventListener('click', leave);
+  sheet.addEventListener('click', (event) => { if (event.target === sheet) leave(); });
+  sheet.addEventListener('cancel', (event) => { if (inside === 'story') { event.preventDefault(); leave(); } });
+  document.querySelectorAll('[data-summary]').forEach((button) => button.addEventListener('click', openSummary));
+  const fromAddress = () => { if (location.hash === '#summary') openSummary(); };
+  addEventListener('hashchange', fromAddress);
   sheet.addEventListener('close', () => {
+    if (inside) address('');
+    inside = '';
     body.replaceChildren();                    // also stops the video
     document.documentElement.style.overflow = '';
   });
@@ -105,5 +166,6 @@ export function buildPage(sections) {
     });
     document.documentElement.style.setProperty('--accent', sections[Math.max(index, 0)].accent);
   };
+  fromAddress();
   return { openSheet, setActive, sheet, blocks: [...main.children] };
 }

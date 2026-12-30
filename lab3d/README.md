@@ -33,3 +33,7 @@
 파일 크기가 바뀌면 `js/load.js`의 `FILES`(로딩 진행률 계산용)도 맞춘다.
 
 claude.ai 아티팩트는 `.glb`를 내주지 않아서, 그곳에 올릴 때만 `lab.glb` 대신 base64 한 줄을 담은 `assets/lab.glb.json`(`["..."]`)을 올린다.
+
+## 1분 요약
+
+내용은 `js/content.js`의 `SUMMARY`에 있습니다. `works`와 `others`의 `id`는 같은 파일의 `SECTIONS` 항목을 가리킵니다. 주소 끝에 `#summary`를 붙이면 요약이 바로 열립니다.

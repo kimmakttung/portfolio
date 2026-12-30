@@ -1,11 +1,11 @@
 // conect labo: a scroll-driven walk around the round table.
-import { SECTIONS } from './content.js';
+import { SECTIONS, SUMMARY } from './content.js';
 import { buildPage } from './page.js';
 import { download } from './load.js';
 
 const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
-const page = buildPage(SECTIONS);
+const page = buildPage(SECTIONS, SUMMARY);
 
 const loadText = document.getElementById('load-text');
 const loadNumber = document.getElementById('load-number');

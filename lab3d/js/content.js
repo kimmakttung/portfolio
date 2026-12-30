@@ -201,3 +201,31 @@ export const SECTIONS = [
     ],
   },
 ];
+
+// The one-minute summary: opens from the first screen, the header, the loading
+// screen, or straight from the address with #summary at the end.
+// `works` and `others` name sections above by id; clicking one opens its story.
+export const SUMMARY = {
+  name: '김도현',
+  line: '사람과 문화, 브랜드를 연결하는 마케팅·기획을 지향합니다.',
+  photo: ['assets/profile-small.webp', '김도현'],
+  facts: ['부산외국어대학교 4학년', '한일문화콘텐츠전공', 'JLPT N1', '아오모리 교환유학'],
+  works: [
+    {
+      id: 'clario', image: 'assets/clario-cover.webp',
+      text: '여러 언어로 보는 대학 생활 안내 사이트. 6개국 유학생 9명을 직접 만나 겪는 어려움을 듣고 기획했습니다.',
+      facts: [['맡은 일', '기획과 디자인 (2인 팀)'], ['결과', '2026년 12월 18일 발표 완료']],
+    },
+    {
+      id: 'yorimichi', image: 'assets/screen-yorimichi.webp',
+      text: '여행 중 애매하게 뜨는 시간에 근처 축제와 놀거리를 만나게 하는 추천 서비스입니다.',
+      facts: [['맡은 일', '기획과 디자인 (3인 팀)'], ['결과', '해커톤 최우수상']],
+    },
+  ],
+  others: [
+    ['nursery', '악기를 빌릴 수 없게 되자 풍물 모자로 바꿔 연 보육원 수업'],
+    ['fureai', '포스터와 공기놀이로 미술관처럼 꾸민 한국 부스'],
+    ['jeju', '제주 신화를 바탕으로 한 2.5D 픽셀 액션 게임 기획'],
+  ],
+  award: ['2026 일본 IT기업과 함께하는 해커톤 대회 최우수상', 'YORIMICHI, 3인 팀 작품'],
+};
