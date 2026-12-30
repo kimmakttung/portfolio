@@ -31,6 +31,16 @@ function panel(section, open) {
   return box;
 }
 
+// Each bar is `total` cells, one per person, so the length reads as "6 of 9".
+const chart = ({ title, total, unit, rows, note }) => make('figure', { className: 'chart' },
+  make('figcaption', { textContent: title }),
+  make('dl', {}, ...rows.map(([label, count]) => {
+    const bar = make('span', { className: 'cells' }, ...Array.from({ length: total }, (_, i) => make('i', { className: i < count ? 'on' : '' })));
+    bar.setAttribute('aria-hidden', 'true');
+    return make('div', {}, make('dt', { textContent: label }), make('dd', {}, bar, make('b', { textContent: `${count}${unit}` })));
+  })),
+  make('p', { textContent: note }));
+
 function sheetContent(section) {
   const { title, sheet } = section;
   const nodes = [];
@@ -51,6 +61,7 @@ function sheetContent(section) {
   text.append(parts);
   for (const [heading, body] of sheet.parts) {
     parts.append(make('div', {}, make('h3', { textContent: heading }), make('p', { textContent: body })));
+    if (sheet.chart && parts.childElementCount === 1) parts.append(chart(sheet.chart));
   }
   if (sheet.links) {
     text.append(make('div', { className: 'links' }, ...sheet.links.map(([label, href]) => outside(label, href))));
