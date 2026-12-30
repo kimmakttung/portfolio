@@ -251,7 +251,7 @@ export const WORDS = [
   ['일본 대학에 직접 제안', '日本の大学に直接提案', 'Proposed to a Japanese university', 'जापानी विश्वविद्यालयलाई प्रत्यक्ष प्रस्ताव'],
   ['예산 850만 원 설계', '予算850万ウォンを設計', 'Budget of 8.5 million won', '८५ लाख वनको बजेट'],
   ['제안 내용 보기', '提案内容を見る', 'See the proposal', 'प्रस्ताव हेर्नुहोस्'],
-  ['팀 브릿지 제안 대표', 'チーム・ブリッジ 提案代表', 'Lead proposer, Team Bridge', 'टिम ब्रिजको प्रस्ताव प्रमुख'],
+  ['기획과 제안 전체 (1인)', '企画から提案まですべて（1人）', 'The whole plan and proposal (solo)', 'योजनादेखि प्रस्तावसम्म सबै (एक्लै)'],
   ['대회', '大会', 'Contest', 'प्रतियोगिता'],
   ['10주 프로그램 사업 제안서', '10週間プログラムの事業提案書', 'Proposal for a 10-week program', '१० हप्ते कार्यक्रमको प्रस्ताव'],
   ['850만 원', '850万ウォン', '8.5 million won', '८५ लाख वन'],
@@ -262,6 +262,8 @@ export const WORDS = [
   ['항공료와 체재비, 기업 멘토링비, 운영비, 장학금을 단가와 수량으로 나눠 850만 원으로 짰습니다. 현지에 갈 수 없게 되면 400만 원 규모의 온라인 과정으로 바꾸는 대안도 넣었습니다.', '航空券、滞在費、企業メンタリング費、運営費、奨学金を単価と数量に分け、850万ウォンにまとめました。現地に行けなくなった場合は、400万ウォン規模のオンライン課程に切り替える代案も用意しました。', 'Flights, living costs, company mentoring, running costs and scholarships are broken into unit price and quantity, 8.5 million won in total. If travel becomes impossible, a fallback turns it into an online course for about 4 million won.', 'हवाई टिकट, बसोबास खर्च, कम्पनी मेन्टरिङ, सञ्चालन खर्च र छात्रवृत्तिलाई एकाइ मूल्य र सङ्ख्यामा छुट्याएर ८५ लाख वनको बजेट बनाएँ। त्यहाँ जान नमिले करिब ४० लाख वनको अनलाइन कार्यक्रममा बदल्ने विकल्प पनि राखेँ।'],
   ['상대에게 확인', '相手に確認', 'Checked with the other side', 'अर्को पक्षसँग पुष्टि'],
   ['혼자만의 계획으로 끝나지 않도록 제안서를 일본어로 써서 일본 대학의 국제교류 부서에 보냈습니다. 진행할 수 있게 된다면 함께하고 싶다는 긍정적인 답장을 받았습니다.', '独りよがりの計画で終わらないよう、提案書を日本語で書き、日本の大学の国際交流部署に送りました。実施できることになれば一緒に取り組みたい、という前向きな返信をいただきました。', 'So that it would not stay a plan on my own desk, I wrote the proposal in Japanese and sent it to the international office of a university in Japan. They replied positively, saying they would like to take part if it can go ahead.', 'मेरो एक्लो योजनामै सीमित नहोस् भनेर प्रस्ताव जापानी भाषामा लेखी जापानको एउटा विश्वविद्यालयको अन्तर्राष्ट्रिय आदानप्रदान विभागमा पठाएँ। अघि बढ्न सक्ने भए सँगै गर्न चाहन्छौँ भन्ने सकारात्मक जवाफ पाएँ।'],
+  ['결과와 배운 점', '結果と学び', 'Result and lesson', 'नतिजा र सिकाइ'],
+  ['공모전에서는 떨어졌습니다. 기획은 상상만으로 되지 않고, 현실을 똑바로 보고 할 수 있는 최선을 찾는 일이라는 것을 배웠습니다. 그래서 이후 해커톤에서는 한국인 여행자의 입장에서 다시 출발했고, 3인 팀으로 만든 YORIMICHI가 5팀 중 최우수상을 받았습니다.', 'コンテストでは落選しました。企画は想像だけでは成り立たず、現実を直視して、できる最善を探すことだと学びました。そこで、その後のハッカソンでは韓国人旅行者の立場から考え直し、3人チームでつくったYORIMICHIが5チーム中の最優秀賞をいただきました。', 'The proposal was not selected. I learned that planning takes more than imagination: it means facing reality and finding the best you can do within it. So at a later hackathon I started again from the viewpoint of a Korean traveller, and YORIMICHI, made by our team of three, won the grand prize among five teams.', 'प्रतियोगितामा छनोट भएन। योजना कल्पनाले मात्र बन्दैन, वास्तविकतालाई सीधा हेरेर सकिने सबैभन्दा राम्रो उपाय खोज्नु हो भन्ने सिकेँ। त्यसैले पछिको ह्याकाथनमा कोरियाली यात्रुको दृष्टिकोणबाट फेरि सुरु गरेँ, र ३ जनाको टोलीले बनाएको YORIMICHI ले ५ टोलीमध्ये सर्वोत्कृष्ट पुरस्कार पायो।'],
 
   // 그 밖의 활동
   ['활동', '活動', 'Activities', 'गतिविधि'],
