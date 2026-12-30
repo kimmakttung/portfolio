@@ -34,6 +34,10 @@
 
 claude.ai 아티팩트는 `.glb`를 내주지 않아서, 그곳에 올릴 때만 `lab.glb` 대신 base64 한 줄을 담은 `assets/lab.glb.json`(`["..."]`)을 올린다.
 
+## 막대그래프
+
+상세 화면의 그래프는 `js/content.js`의 `sheet.chart`에 있습니다. 전체 인원(`total`)과 항목별 인원(`rows`)만 고치면 됩니다.
+
 ## 1분 요약
 
 내용은 `js/content.js`의 `SUMMARY`에 있습니다. `works`와 `others`의 `id`는 같은 파일의 `SECTIONS` 항목을 가리킵니다. 주소 끝에 `#summary`를 붙이면 요약이 바로 열립니다.
