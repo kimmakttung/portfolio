@@ -181,12 +181,12 @@ export async function createLab(sections, page, download, onProgress) {
     titleCard(work, !light && work.slot).then(set);
     if (work.image) texture(work.image).then(set).catch(() => {});
   });
-  // Picture 6 came after the model was baked: a copy of picture 2, moved and turned.
-  {
+  // Pictures 6 and 7 came after the model was baked: copies of picture 2, moved and turned.
+  for (const n of [6, 7]) {
     const source = get('gallery_02'), copy = source.clone();
-    const [[x, y, z, face], [tx, ty, tz, turned]] = [PICTURES[1], PICTURES[5]];
+    const [x, y, z, face] = PICTURES[1], [tx, ty, tz, turned] = PICTURES[n - 1];
     copy.traverse((part) => {
-      part.name = part.name.replace('gallery_02', 'gallery_06');
+      part.name = part.name.replace('gallery_02', `gallery_0${n}`);
       if (part.isMesh) part.material = part.material.clone();
     });
     copy.rotation.y = Math.atan2(face[1], face[0]) - Math.atan2(turned[1], turned[0]);

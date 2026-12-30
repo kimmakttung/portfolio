@@ -165,7 +165,7 @@ dialog[open] { animation: project .5s cubic-bezier(.2, .8, .2, 1); }
 header .summary-link { order: 1; margin-left: -8px; }
 header nav { margin-left: auto; }
 #loader .summary-link { margin-top: 28px; padding: 0 22px; font-size: 15px; }
-#sheet-body.summary { display: block; padding: 36px 44px 32px; min-height: 0; }
+#sheet-body.summary { display: block; padding: 32px 44px 28px; min-height: 0; }
 .summary .who { display: flex; align-items: center; gap: 26px; padding-right: 90px; }
 .summary .who img { flex: none; width: 116px; height: 116px; border-radius: 50%; object-fit: cover; }
 .summary h2 { font-size: 34px; text-shadow: 0 0 22px #8cc8ff66; }
