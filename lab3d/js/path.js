@@ -17,7 +17,8 @@
 export const PICTURES = [
   [-5.5, 3.0, 15.0, [.55, -.83]], [6.2, 4.6, 21.0, [-.60, -.80]], [-5.8, 2.7, 27.5, [.75, -.66]],
   [5.6, 5.4, 33.0, [-.45, -.89]], [-4.2, 3.4, 39.0, [.35, -.94]],
-  [7.2, 4.6, 38.5, [-.85, -.53]],                 // not in the Blender file: js/lab.js hangs a copy of picture 2
+  [7.2, 4.6, 38.5, [-.85, -.53]],                 // 6 and 7 are not in the Blender file:
+  [8.8, 4.6, 27.4, [-.98, -.20]],                 // js/lab.js hangs copies of picture 2
 ];
 const RINGS = [{ at: [-1.2, 18.8], height: 4.2 }, { at: [-1.0, 30.0], height: 4.6 }];   // hoops of light to fly through
 
@@ -52,8 +53,10 @@ export const STOPS = [
     { at: [3.2, 8.4], height: 6.6, look: [-1.5, 2.4, 24], fov: 68, roll: -9 }] }),
   piece(2, { swing: -12, height: 2.4, via: [                                        // skim the floor to the other side
     { at: [-1.2, 11.6], height: .8, look: [2.5, 3.4, 22], fov: 72, roll: 9 }] }),
-  piece(3, { swing: 14, height: 3.4, via: [                                         // through the first ring
+  piece(7, { swing: -4, height: 2.6, via: [                                          // through the first ring
     { ...RINGS[0], look: [-1.2, 3.4, 30], fov: 76, roll: -10 }] }),
+  piece(3, { swing: 14, height: 3.4, via: [                                         // over the hall to the left side
+    { at: [1.4, 23.4], height: 5.6, look: [.6, 2.8, 34], fov: 72, roll: -8 }] }),
   piece(4, { swing: -8, height: 3.0, via: [                                         // up under the ceiling
     { at: [-1.6, 23.0], height: 7.9, look: [2.4, 1.6, 36], fov: 70, roll: 9 }] }),
   piece(5, { swing: 12, height: 2.0, via: [                                         // through the second ring
