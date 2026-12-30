@@ -74,6 +74,12 @@ html.wait #loader > * { visibility: hidden; }
 :lang(ja) :is(h1, h2, .line, .works h4) { word-break: auto-phrase; }
 :lang(en) body { word-break: normal; }
 :lang(ne) body { font-family: "Pretendard Variable", "Noto Sans Devanagari Variable", "Kohinoor Devanagari", sans-serif; word-break: normal; }
+:lang(zh-Hans) body { font-family: "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif; word-break: normal; line-break: strict; }
+:lang(zh-Hant) body { font-family: "Noto Sans TC Variable", "PingFang TC", "Microsoft JhengHei", sans-serif; word-break: normal; line-break: strict; }
+:lang(vi) body { font-family: "Inter Variable", "Helvetica Neue", Arial, sans-serif; word-break: normal; }
+:lang(vi) :is(h1, h2) { line-height: 1.22; }
+@media (min-width: 821px) { :lang(vi) .panel h2 { font-size: clamp(32px, 3.7vw, 54px); } }
+:lang(vi) body h1 { font-size: clamp(24px, min(7.1vw, 4.2vh + 1vw), 58px); }
 :lang(ne) :is(h1, h2) { letter-spacing: 0; line-height: 1.32; }
 
 /* Sections: tall blocks to scroll through, each with a pinned panel */

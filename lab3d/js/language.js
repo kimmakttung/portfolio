@@ -1,11 +1,14 @@
 // Which language the page speaks, and the words for it. index.html picks the
 // language first (address ?lang=, the visitor's last choice, then the browser).
 export const lang = document.documentElement.lang;
-const NAMES = { ko: '한국어', ja: '日本語', en: 'English', ne: 'नेपाली' };
-const SHORT = { ko: '한', ja: '日', en: 'EN', ne: 'ने' };
+const NAMES = { ko: '한국어', ja: '日本語', en: 'English', ne: 'नेपाली', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', vi: 'Tiếng Việt' };
+const SHORT = { ko: '한', ja: '日', en: 'EN', ne: 'ने', 'zh-Hans': '简', 'zh-Hant': '繁', vi: 'VI' };
 export const FACE = {
   ja: '"Pretendard JP Variable", "Hiragino Sans", "Noto Sans JP", sans-serif',
   ne: '"Pretendard Variable", "Noto Sans Devanagari Variable", "Kohinoor Devanagari", sans-serif',
+  'zh-Hans': '"Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif',
+  'zh-Hant': '"Noto Sans TC Variable", "PingFang TC", "Microsoft JhengHei", sans-serif',
+  vi: '"Inter Variable", "Helvetica Neue", Arial, sans-serif',
 }[lang] || '"Pretendard Variable", Pretendard, sans-serif';
 
 const words = new Map();

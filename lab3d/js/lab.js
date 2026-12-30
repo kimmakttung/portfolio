@@ -47,10 +47,10 @@ async function titleCard({ title, kind, accent = '#c9a27a' }, big) {
   pen.fillText(kind, 70, 104);
   pen.fillStyle = '#f4efe9';
   pen.font = `700 84px ${face}`;
-  // Japanese has no spaces to break at, so it breaks between words the browser finds.
-  const words = lang === 'ja' && window.Intl?.Segmenter
-    ? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(title)].map(({ segment }) => segment)
-      .reduce((all, word) => (all.length && /^[・、。）」]/.test(word) ? all[all.length - 1] += word : all.push(word), all), [])
+  // Japanese and Chinese have no spaces to break at, so they break between words the browser finds.
+  const words = /^(ja|zh)/.test(lang) && window.Intl?.Segmenter
+    ? [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(title)].map(({ segment }) => segment)
+      .reduce((all, word) => (all.length && /^[・、。）」”，！？：]/.test(word) ? all[all.length - 1] += word : all.push(word), all), [])
     : title.split(/(?<= )/);
   const widest = Math.max(...words.map((word) => pen.measureText(word.trim()).width));
   if (widest > 820) pen.font = `700 ${84 * 820 / widest}px ${face}`;
