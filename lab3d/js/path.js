@@ -14,9 +14,10 @@
 
 // The big pictures: x, height, z and the way they face. Same numbers as PICTURES
 // in 3d/blender/gallery_hall.py; change both together.
-const PICTURES = [
+export const PICTURES = [
   [-5.5, 3.0, 15.0, [.55, -.83]], [6.2, 4.6, 21.0, [-.60, -.80]], [-5.8, 2.7, 27.5, [.75, -.66]],
   [5.6, 5.4, 33.0, [-.45, -.89]], [-4.2, 3.4, 39.0, [.35, -.94]],
+  [7.2, 4.6, 38.5, [-.85, -.53]],                 // not in the Blender file: js/lab.js hangs a copy of picture 2
 ];
 const RINGS = [{ at: [-1.2, 18.8], height: 4.2 }, { at: [-1.0, 30.0], height: 4.6 }];   // hoops of light to fly through
 
@@ -57,6 +58,8 @@ export const STOPS = [
     { at: [-1.6, 23.0], height: 7.9, look: [2.4, 1.6, 36], fov: 70, roll: 9 }] }),
   piece(5, { swing: 12, height: 2.0, via: [                                         // through the second ring
     { ...RINGS[1], look: [-1.4, 3.2, 42], fov: 76, roll: -11 }] }),
+  piece(6, { swing: -10, height: 2.6, via: [                                        // low across the hall
+    { at: [-.6, 32.6], height: 1.2, look: [3.5, 3.8, 41], fov: 70, roll: 8 }] }),
   { at: [1, 38.2], height: 2.3, look: [2.4, 2.85, 50.5], fov: 61, travel: 1.5, drift: [.5, .2, .05],
     phone: { at: [1, 38.6], look: [1, 2.85, 50.5], fov: 66, drift: [0, .06, 0] }, via: [
       { at: [1.6, 35.6], height: .9, look: [1.5, 4.2, 52], fov: 74, roll: 8 }] },   // the arc before the city

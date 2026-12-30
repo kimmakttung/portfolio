@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { applyRoomLight, captureReflections, glowOnly, spill } from './room-light.js';
 import { createHoloScreens } from './holo.js';
-import { poses } from './path.js';
+import { PICTURES, poses } from './path.js';
 
 const { gsap, ScrollTrigger } = window;
 const { damp, degToRad } = THREE.MathUtils;
@@ -181,6 +181,18 @@ export async function createLab(sections, page, download, onProgress) {
     titleCard(work, !light && work.slot).then(set);
     if (work.image) texture(work.image).then(set).catch(() => {});
   });
+  // Picture 6 came after the model was baked: a copy of picture 2, moved and turned.
+  {
+    const source = get('gallery_02'), copy = source.clone();
+    const [[x, y, z, face], [tx, ty, tz, turned]] = [PICTURES[1], PICTURES[5]];
+    copy.traverse((part) => {
+      part.name = part.name.replace('gallery_02', 'gallery_06');
+      if (part.isMesh) part.material = part.material.clone();
+    });
+    copy.rotation.y = Math.atan2(face[1], face[0]) - Math.atan2(turned[1], turned[0]);
+    copy.position.set(tx, ty, tz).sub(new THREE.Vector3(x, y, z).applyEuler(copy.rotation));
+    source.parent.add(copy);
+  }
   sections.forEach((section, index) => {
     if (section.slot) hang(`gallery_0${section.slot}_surface`, index, { ...section, title: section.name });
     section.slots?.forEach((work, k) => hang(`activity_0${k + 1}_surface`, index, work));
