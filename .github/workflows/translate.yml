@@ -1,0 +1,37 @@
+# When the Korean text on main changes, translate it and put the result on the site.
+# Needs the repository secret GEMINI_API_KEY (Settings > Secrets and variables > Actions).
+name: 번역 자동 업데이트
+on:
+  push:
+    branches: [main]
+    paths: [index.html, 'lab3d/**', .github/workflows/translate.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: translate
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 새 문구 번역
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node lab3d/translate-words.mjs
+      - run: node lab3d/check-words.mjs
+      - name: 사이트에 반영
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am '번역 자동 업데이트'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push with the workflow's own token does not start a Pages build, so ask for one.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -18,15 +18,21 @@
 <script>
 // Language: ?lang= in the address, then the visitor's last choice, then the browser's.
 (() => {
-  const known = ['ko', 'ja', 'en', 'ne'], root = document.documentElement;
+  const known = ['ko', 'ja', 'en', 'ne', 'zh-Hans', 'zh-Hant', 'vi'], root = document.documentElement;
+  const match = (code = '') => /^zh/i.test(code) ? (/hant|tw|hk|mo/i.test(code) ? 'zh-Hant' : 'zh-Hans') : known.find((name) => name === code.slice(0, 2).toLowerCase());
   let saved;
   try { saved = localStorage.getItem('lang'); } catch {}
   const browser = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
-  const lang = [new URLSearchParams(location.search).get('lang'), saved, ...browser.map((code) => code.slice(0, 2).toLowerCase())]
-    .find((code) => known.includes(code)) || 'en';
+  const lang = [new URLSearchParams(location.search).get('lang') || '', saved || '', ...browser].map(match).find(Boolean) || 'en';
   root.lang = lang;
   if (lang !== 'ko') root.classList.add('wait');       // js/language.js shows the words once they are translated
-  const font = { ja: 'pretendard-jp@1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.css', ne: '@fontsource-variable/noto-sans-devanagari@6.0.0/index.css' }[lang];
+  const font = {
+    ja: 'pretendard-jp@1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.css',
+    ne: '@fontsource-variable/noto-sans-devanagari@6.0.0/index.css',
+    'zh-Hans': '@fontsource-variable/noto-sans-sc@5.3.2/index.css',
+    'zh-Hant': '@fontsource-variable/noto-sans-tc@5.3.2/index.css',
+    vi: '@fontsource-variable/inter@5.3.2/index.css',
+  }[lang];
   if (font) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://cdn.jsdelivr.net/npm/${font}` }));
 })();
 </script>

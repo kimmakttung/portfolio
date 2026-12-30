@@ -42,10 +42,12 @@ claude.ai 아티팩트는 `.glb`를 내주지 않아서, 그곳에 올릴 때만
 
 내용은 `js/content.js`의 `SUMMARY`에 있습니다. `works`와 `others`의 `id`는 같은 파일의 `SECTIONS` 항목을 가리킵니다. 주소 끝에 `#summary`를 붙이면 요약이 바로 열립니다.
 
-## 언어 (한국어, 일본어, 영어, 네팔어)
+## 언어 (한국어, 일본어, 영어, 네팔어, 중국어 간체와 번체, 베트남어)
 
-번역은 `js/words.js`에 `[한국어, 日本語, English, नेपाली]` 한 줄씩 들어 있습니다. 한국어 문구를 고치면 같은 줄의 첫 칸도 똑같이 고쳐야 합니다. 번역이 없는 문구는 한국어로 나옵니다.
+한국어만 고치면 됩니다. `main`에 올라가면 GitHub Actions(`.github/workflows/translate.yml`)가 Gemini API로 새 문구를 번역해 `js/words.js`에 넣고 사이트에 반영합니다. 번역이 들어가기 전까지는 그 문구만 한국어로 보입니다.
 
-    node lab3d/check-words.mjs      # 빠진 번역과 안 쓰는 줄 찾기
+- 저장소 Settings > Secrets and variables > Actions에 `GEMINI_API_KEY`가 있어야 합니다. 키는 [Google AI Studio](https://aistudio.google.com/apikey)에서 만듭니다.
+- 번역을 직접 고치려면 `js/words.js`에서 그 줄을 고칩니다. 이미 있는 줄은 자동 번역이 바꾸지 않습니다. 다시 번역시키려면 그 줄을 지웁니다.
+- 손으로 돌리기: `GEMINI_API_KEY=... node lab3d/translate-words.mjs`, 빠진 번역 찾기: `node lab3d/check-words.mjs`
 
-주소 끝에 `?lang=ja`처럼 적으면 그 언어로 열립니다. 적지 않으면 방문자가 고른 언어, 브라우저 언어 순서로 정합니다. 원형 테이블 화면의 글자는 `js/panels.js`가 다시 그립니다.
+주소 끝에 `?lang=ja`(`en`, `ne`, `zh-Hans`, `zh-Hant`, `vi`, `ko`)를 붙이면 그 언어로 열립니다. 적지 않으면 방문자가 고른 언어, 브라우저 언어 순서로 정합니다. 원형 테이블 화면의 글자는 `js/panels.js`가 다시 그립니다.
