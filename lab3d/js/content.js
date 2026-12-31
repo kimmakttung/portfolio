@@ -6,7 +6,7 @@ export const SECTIONS = [
   {
     id: 'story', table: 1, menu: '이야기', name: '기획자 이야기', accent: '#ff5a5f', light: '#ff8a70',
     title: '김도현',
-    line: '사람과 문화, 브랜드를 연결하는 마케팅·기획을 지향합니다.',
+    line: '사람과 문화, 브랜드를 연결하는 웹·앱 기획을 지향합니다.',
     points: ['부산외국어대학교 4학년', '한일문화콘텐츠전공', 'JLPT N1'],
     more: '이야기 더 보기',
     sheet: {
@@ -259,7 +259,7 @@ export const SECTIONS = [
 // `works` and `others` name sections above by id; clicking one opens its story.
 export const SUMMARY = {
   name: '김도현',
-  line: '사람과 문화, 브랜드를 연결하는 마케팅·기획을 지향합니다.',
+  line: '사람과 문화, 브랜드를 연결하는 웹·앱 기획을 지향합니다.',
   photo: ['assets/profile-small.webp', '김도현'],
   facts: ['부산외국어대학교 4학년', '한일문화콘텐츠전공', 'JLPT N1', '아오모리 교환유학'],
   works: [
