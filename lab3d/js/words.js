@@ -324,4 +324,5 @@ export const WORDS = [
   ['한일 대학생이 기업 과제를 푸는 10주 프로그램 제안', '韓日の大学生が企業課題に挑む10週間プログラム', 'Korean and Japanese students on real tasks, 10 weeks', 'कोरिया-जापान विद्यार्थीको १० हप्ते कार्यक्रम', '韩日大学生解决企业课题的10周项目提案', 'Chương trình 10 tuần cho sinh viên Hàn - Nhật', '韓日大學生解決企業課題的10週計畫提案'],
   ['2026 일본 IT기업과 함께하는 해커톤 대회 최우수상', '2026 日本IT企業と共に行うハッカソン大会 最優秀賞', 'Grand prize, 2026 Hackathon with Japanese IT Companies', '२०२६ जापानी IT कम्पनीसँगको ह्याकाथन, सर्वोत्कृष्ट पुरस्कार', '2026 与日本IT企业同行的黑客松大赛 最优秀奖', 'Giải nhất cuộc thi Hackathon 2026 cùng các công ty IT Nhật Bản', '2026 與日本IT企業同行的黑客松大賽 最優秀獎'],
   ['YORIMICHI, 3인 팀 작품', 'YORIMICHI、3人チームの作品', 'YORIMICHI, made by a team of 3', 'YORIMICHI, ३ जनाको टोलीको काम', 'YORIMICHI，3人团队作品', 'YORIMICHI, sản phẩm nhóm 3 người', 'YORIMICHI，3人團隊作品'],
+  ['요약으로 돌아가기', '要約に戻る', 'Back to summary', 'सारांशमा फर्नुहोस्', '返回摘要', 'Quay lại phần tóm tắt', '返回摘要'],
 ];
